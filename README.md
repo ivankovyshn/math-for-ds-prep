@@ -80,7 +80,8 @@ export default defineLesson({
   minutes: 7,                         // planned reading time, 5–8
   lecture: [
     {
-      title: 'Section title',
+      title: 'Section title',                 // plain text: no $…$ in section, box or example titles
+      covers: ['1', '3', 'x1'],              // the questions this section teaches: la-08-1, la-08-3, la-08-x1
       blocks: [
         { kind: 'text', text: r`Paragraphs. An empty line starts a new one; "• " starts a bullet.` },
         { kind: 'formula', tex: r`\mathbf{u}\cdot\mathbf{v} = 0`, caption: 'optional' },
@@ -100,8 +101,19 @@ export default defineLesson({
   ],
   questions: [ /* Practice 1, see below */ ],
   extra,      // Extra practice, kept in 08-orthogonality.extra.ts: ids la-08-x1…, difficulty 1–2 only
+  deeper: [   // optional "Go deeper" links at the end of the lecture, for hard topics only
+    { title: 'Orthogonal projections', source: 'MIT OCW 18.06', url: 'https://ocw.mit.edu/…' },
+  ],
 });
 ```
+
+**Every question is taught in the lecture.** Each question (Practice 1 and Extra) is listed in the `covers` of
+exactly one section, and that section must show the move the question asks for: a worked `example`, a `quiz`
+quick check, or a `code` block with its `output`. A learner should never meet a question type for the first
+time in practice. The link also drives the Hint: under the first step of the solution, "See it in the
+lecture" opens that section on top of the session. A section without questions (an introduction, the summary)
+simply has no `covers`. Introduce every term before its first use; if a lesson needs a fact from a later one,
+explain it on the spot in a `definition` box.
 
 ### Questions
 
@@ -126,6 +138,10 @@ export default defineLesson({
 }
 ```
 
+The Hint shows the first solution step, so write that step as the first move ("Expand the bracket…"), not
+the result. When it cannot avoid stating the answer, give the question its own `hint`; `npm run verify` fails
+if the first step contains the key while naming no other option. Templates may return `hint` from `generate`.
+
 Rules of the format:
 
 - Write maths between dollar signs: `$x^2$`. It is rendered with KaTeX. Use the `r` tag (`String.raw`)
@@ -147,7 +163,9 @@ in `scripts/verify.mjs`
 
 It may also return `{ id: 'b' }` when it decides which option is right without numeric values.
 Run `npm run verify`. It fails if a key is wrong, if a distractor equals the answer, if a wrong option has no
-trap explanation, if a lecture uses an unknown diagram, if a `$` is unbalanced or if a formula does not render.
+trap explanation, if a lecture uses an unknown diagram, if a `$` is unbalanced, if a formula anywhere (questions
+and lectures, including example steps) does not render, if a question is not covered by a lecture section with
+an example, or if the Hint would give the answer away.
 The deployment runs the same check, so a broken question cannot be published.
 
 ### Parametric questions (fresh numbers on every attempt)
@@ -200,3 +218,14 @@ loses its backslash (the checker reports such text). The check in `scripts/verif
 `npm run verify` generates every template with 300 seeds and checks each variant: structure, unique options,
 renderable formulas and the recomputed key. On the `#all` page, "New numbers" draws another set of variants.
 Conceptual questions (which proof technique, which statement is true) stay fixed.
+
+### Splitting a lesson or moving questions
+
+Progress is stored by lesson and question id, so ids that already shipped must not change meaning. When a
+question moves to another lesson, give it a new id and add `old → new` to `RENAMED_QUESTIONS` in
+`src/data/renamed.ts`; saved mistakes then follow it, and the old id must not be reused. When a lesson is split,
+add `original → second half` to `SPLIT_LESSONS`, so a learner who passed the original also gets the new half.
+`src/store/useProgress.ts` applies the maps once, to saved progress older than store version 4 and to
+exported files older than `PROGRESS_SCHEMA` 4. For a later split, raise both numbers and apply only the new
+pairs to older data: re-running the old pairs would hand a learner who passed the first half of an earlier split
+its second half too. `npm run verify` checks that both maps point at real lessons and questions.

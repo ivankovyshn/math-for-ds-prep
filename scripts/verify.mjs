@@ -2679,6 +2679,18 @@ const dollars = (id, text) => {
   for (const piece of text.split(/<i>(.*?)<\/i>/g))
     if ((piece.match(/\$/g) ?? []).length % 2) fail(id, `unbalanced $ in: ${text.slice(0, 60)}…`);
 };
+/** The $…$ formulas of a text, split the way RichText splits it: <i>…</i>, then <c>code</c> (no maths), then $. */
+const formulasIn = (text) =>
+  text.split(/<i>(.*?)<\/i>/g).flatMap((piece) =>
+    piece.split(/<c>[\s\S]*?<\/c>/g).flatMap((part) => part.split('$').filter((_, i) => i % 2 === 1)));
+/** The app renders with throwOnError: false, so a broken formula shows as red source text instead of failing. */
+const renders = (tag, tex, displayMode = false) => {
+  try {
+    katex.renderToString(tex, { displayMode, throwOnError: true });
+  } catch (e) {
+    fail(tag, `KaTeX cannot render "${tex.slice(0, 60)}": ${e.message.split('\n')[0]}`);
+  }
+};
 
 const diagramSource = readFileSync(new URL('../src/components/Diagram.tsx', import.meta.url), 'utf8');
 const DIAGRAMS = new Set([...diagramSource.matchAll(/^  (\w+): \{$/gm)].map((m) => m[1]));
@@ -2732,10 +2744,17 @@ for (const l of LESSONS) {
   if (quizzes.length < 2) fail(l.id, 'a lecture needs at least 2 quick checks');
   for (const s of l.lecture) {
     if (!s.blocks.length) fail(l.id, `section "${s.title}" is empty`);
+    if (s.title.includes('$')) fail(l.id, `section "${s.title}": titles are plain text, no $…$`);
     for (const b of s.blocks) {
-      const texts = { text: [b.text], formula: [b.caption ?? ''], box: [b.title, b.text], example: [b.prompt, ...(b.steps ?? [])], diagram: [b.caption ?? ''], code: [b.caption ?? ''], quiz: [b.prompt, b.explanation, ...(b.options ?? []).flatMap((o) => [o.label, o.trapExplanation ?? ''])] }[b.kind];
+      const texts = { text: [b.text], formula: [b.caption ?? ''], box: [b.text], example: [b.prompt, ...(b.steps ?? [])], diagram: [b.caption ?? ''], code: [b.caption ?? ''], quiz: [b.prompt, b.explanation, ...(b.options ?? []).flatMap((o) => [o.label, o.trapExplanation ?? ''])] }[b.kind];
       if (!texts) { fail(l.id, `unknown block kind "${b.kind}"`); continue; }
-      for (const t of texts) dollars(`${l.id} / ${s.title}`, t);
+      for (const t of texts) {
+        dollars(`${l.id} / ${s.title}`, t);
+        for (const tex of formulasIn(t)) renders(`${l.id} / ${s.title}`, tex);
+      }
+      if (b.kind === 'formula') renders(`${l.id} / ${s.title} (formula)`, b.tex, true);
+      // Titles are shown as plain text: maths in them would appear as raw $…$.
+      if ((b.kind === 'box' || b.kind === 'example') && b.title.includes('$')) fail(l.id, `"${b.title}": titles are plain text, no $…$`);
       if (b.kind === 'diagram' && !DIAGRAMS.has(b.type)) fail(l.id, `unknown diagram "${b.type}"`);
       // Lecture code with a stated output is run too (NumPy code cannot run here and is skipped).
       if (b.kind === "code" && b.output !== undefined && !/import numpy|\bnp\./.test(b.code))
@@ -2793,14 +2812,8 @@ function checkStructure(q, tag = q.id) {
     if (BROKEN.test(text)) fail(tag, `broken text: ${text.match(BROKEN)[0]} in "${text.slice(0, 70)}…"`);
   }
   // Every formula must render: inline $…$ pieces and the display formula.
-  const formulas = [q.mathFormula ?? '', ...texts.flatMap((t) => t.split(/<i>(.*?)<\/i>/g).flatMap((piece) => piece.split('$').filter((_, i) => i % 2 === 1)))];
-  for (const tex of formulas.filter(Boolean)) {
-    try {
-      katex.renderToString(tex, { throwOnError: true });
-    } catch (e) {
-      fail(tag, `KaTeX cannot render "${tex.slice(0, 60)}": ${e.message.split('\n')[0]}`);
-    }
-  }
+  if (q.mathFormula) renders(tag, q.mathFormula, true);
+  for (const tex of texts.flatMap(formulasIn)) renders(tag, tex);
   return true;
 }
 
