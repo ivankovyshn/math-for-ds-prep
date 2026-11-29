@@ -133,6 +133,7 @@ export default function App() {
           bonusXp={TEST_BONUS_XP}
           onExit={home}
           onRetry={() => startTest(view.moduleId)}
+          askSupport
         />
       );
 

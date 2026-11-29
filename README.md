@@ -55,6 +55,9 @@ Runs entirely in the browser. No account, no server, no API keys.
 - Every answer key is re-computed by `npm run verify` — for parametric questions, on 300 generated variants each.
 - Dark mode by default, light mode toggle. Keyboard: `1`–`5` select, `Enter` check / continue, `←` `→` in lectures.
 - Add `#all` to the address to proofread every lecture and question on one page.
+- **Support** — a link to the author's Monobank jar in Settings, at the foot of the home screen and after a passed
+  module test; never inside a lesson, no pop-ups. The address is `SUPPORT_URL` in `src/components/Support.tsx`
+  and is repeated in `.github/FUNDING.yml` (GitHub's Sponsor button): change both together.
 
 ## Run it locally
 

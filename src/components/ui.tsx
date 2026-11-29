@@ -16,15 +16,32 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
+const buttonShape =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-5 py-2.5 text-[15px] font-extrabold uppercase tracking-wide transition-[transform,border-width,filter] duration-75';
+
 /** Chunky "pressable" button: the thick bottom border collapses while pressed. */
 export function Button({ tone = 'primary', full, className = '', children, ...rest }: ButtonProps) {
   return (
     <button
       {...rest}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-5 py-2.5 text-[15px] font-extrabold uppercase tracking-wide transition-[transform,border-width,filter] duration-75 enabled:hover:brightness-110 enabled:active:translate-y-[2px] enabled:active:border-b-2 disabled:border-line disabled:bg-surface2 disabled:text-muted ${tones[tone]} ${full ? 'w-full' : ''} ${className}`}
+      className={`${buttonShape} enabled:hover:brightness-110 enabled:active:translate-y-[2px] enabled:active:border-b-2 disabled:border-line disabled:bg-surface2 disabled:text-muted ${tones[tone]} ${full ? 'w-full' : ''} ${className}`}
     >
       {children}
     </button>
+  );
+}
+
+/** A link that looks like Button, for a page outside the app: it opens in a new tab. */
+export function ButtonLink({ tone = 'primary', full, href, children }: { tone?: Tone; full?: boolean; href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${buttonShape} hover:brightness-110 active:translate-y-[2px] active:border-b-2 ${tones[tone]} ${full ? 'w-full' : ''}`}
+    >
+      {children}
+    </a>
   );
 }
 

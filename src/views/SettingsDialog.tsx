@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Lock, Trash2, Upload, X } from 'lucide-react';
+import { Coffee, Download, Lock, Trash2, Upload, X } from 'lucide-react';
 import { exportProgress, isProgressData, useProgress } from '../store/useProgress.ts';
-import { Button, IconButton } from '../components/ui.tsx';
+import { Button, ButtonLink, IconButton } from '../components/ui.tsx';
+import { SUPPORT_URL } from '../components/Support.tsx';
 import { TESTER_UNLOCK, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 /** Data management: move progress between devices, reset. */
@@ -88,6 +89,15 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 </Button>
               </section>
             )}
+
+            <section className="space-y-3">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Support the project</h3>
+              <p className="text-sm text-muted">
+                The course is free, with no ads and no sign-up. If it helped you, you can thank the author with a donation
+                to a Monobank jar. Cards from any bank work, also from outside Ukraine (the bank takes a 2% fee on those).
+              </p>
+              <ButtonLink full tone="neutral" href={SUPPORT_URL}><Coffee size={18} /> Support the project</ButtonLink>
+            </section>
 
             <section className="space-y-3">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Danger zone</h3>

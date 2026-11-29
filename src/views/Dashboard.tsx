@@ -8,6 +8,7 @@ import { currentStreak, useProgress, type ProgressData } from '../store/useProgr
 import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
 import { IconButton, ProgressBar } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
+import { SupportLink } from '../components/Support.tsx';
 import { TESTER_UNLOCK, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 interface Props {
@@ -115,8 +116,11 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
         ))}
       </div>
 
-      <footer className="mt-10 text-center text-xs text-muted">
-        Progress is stored in this browser only. Use Settings to export or import it.
+      <footer className="mt-10 space-y-2 text-center text-xs text-muted">
+        <p>Progress is stored in this browser only. Use Settings to export or import it.</p>
+        <p>
+          Free, with no ads and no sign-up. If it helps you, you can <SupportLink>support the project</SupportLink>.
+        </p>
       </footer>
 
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />

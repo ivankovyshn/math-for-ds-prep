@@ -11,6 +11,7 @@ import { Inline } from '../components/RichText.tsx';
 import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
 import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
 import { LectureBlockView } from './Lecture.tsx';
+import { SupportLink } from '../components/Support.tsx';
 
 export interface QuizProps {
   title: string;
@@ -34,11 +35,13 @@ export interface QuizProps {
   maxMistakes?: number;
   onUnlockExtra?: () => void;
   onStartExtra?: () => void;
+  /** Module tests: a passed test ends with a quiet link to support the project. */
+  askSupport?: boolean;
 }
 
 type Phase = 'answering' | 'feedback';
 
-export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQuestion, onExit, onRetry, onOpenLecture, maxMistakes, onUnlockExtra, onStartExtra }: QuizProps) {
+export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQuestion, onExit, onRetry, onOpenLecture, maxMistakes, onUnlockExtra, onStartExtra, askSupport }: QuizProps) {
   const { addXp, recordAnswer, completeNode, touchStreak } = useProgress.getState();
 
   const [idx, setIdx] = useState(0);
@@ -169,6 +172,7 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
         onOpenLecture={onOpenLecture}
         onStartExtra={onStartExtra}
         maxMistakes={maxMistakes}
+        askSupport={askSupport}
       />
     );
   }
@@ -193,13 +197,13 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
           <ProgressBar value={answeredCount / questions.length} className="flex-1" />
           <ToolButtons />
           {combo >= 2 && (
-            <motion.span key={combo} initial={{ scale: 1.5 }} animate={{ scale: 1 }} className="flex items-center gap-0.5 font-extrabold text-warn" title="Correct answers in a row">
+            <motion.span key={`combo-${combo}`} initial={{ scale: 1.5 }} animate={{ scale: 1 }} className="flex items-center gap-0.5 font-extrabold text-warn" title="Correct answers in a row">
               <Flame size={20} fill="currentColor" />
               {combo}
             </motion.span>
           )}
           {mode === 'lesson' && (
-            <motion.span key={hearts} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="flex items-center gap-1 font-extrabold text-danger" title="Hearts left">
+            <motion.span key={`hearts-${hearts}`} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="flex items-center gap-1 font-extrabold text-danger" title="Hearts left">
               <Heart size={22} fill="currentColor" />
               {hearts}
             </motion.span>
@@ -439,6 +443,7 @@ function ResultScreen(p: {
   onOpenLecture?: () => void;
   onStartExtra?: () => void;
   maxMistakes?: number;
+  askSupport?: boolean;
 }) {
   const passed = p.outcome === 'passed';
   const extra = p.outcome === 'extra';
@@ -504,6 +509,11 @@ function ResultScreen(p: {
           {passed ? 'Continue' : 'Back to path'}
         </Button>
       </div>
+      {passed && p.askSupport && (
+        <p className="text-sm text-muted">
+          The course is free. If this module helped you, you can <SupportLink>support the project</SupportLink>.
+        </p>
+      )}
     </div>
   );
 }
