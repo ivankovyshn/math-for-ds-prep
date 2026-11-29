@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Dumbbell, Flame, Lock, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target, Zap } from 'lucide-react';
+import { BookOpen, Check, Crown, Dumbbell, Flame, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target, Zap } from 'lucide-react';
 import type { Lesson, ModuleId } from '../types.ts';
 import { TEST_QUESTIONS, MODULES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
 import { LESSONS, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
@@ -8,6 +8,7 @@ import { currentStreak, useProgress, type ProgressData } from '../store/useProgr
 import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
 import { IconButton, ProgressBar } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
+import { TESTER_UNLOCK, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 interface Props {
   onOpenLecture: (lessonId: string) => void;
@@ -146,6 +147,8 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
   const allDone = hasContent && done === steps;
   // 100 % is reserved for a finished path with no open mistakes.
   const mastery = !hasContent ? 0 : allDone && pendingMistakes > 0 ? 90 : Math.round((done / steps) * 100);
+  const testerOpen = useTesterOpen(); // TESTER
+  const testerUnlock = useTesterUnlocks((s) => s.unlock); // TESTER
 
   return (
     <>
@@ -184,14 +187,19 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
         <ol className="relative px-4 pb-4">
           {lessons.map((l, li) => {
             const passed = completed[lessonKey(l.id)];
-            const unlocked = li === 0 || !!m.freeOrder || !!completed[lessonKey(lessons[li - 1].id)];
+            // A passed lesson stays open even if an earlier one is not passed (possible after a testing unlock).
+            const earned = li === 0 || !!m.freeOrder || !!passed || !!completed[lessonKey(lessons[li - 1].id)];
+            const forTesting = !earned && testerOpen(lessonKey(l.id)); // TESTER: lecture, practice and extra all open
+            const unlocked = earned || forTesting;
             const read = !!lecturesRead[l.id];
             const extra = !!extraUnlocked[l.id] && l.extra.length > 0;
-            const isNext = unlocked && !passed;
+            const isNext = earned && !passed;
             const primary = () => (!read ? onOpenLecture(l.id) : extra && !passed ? onStartExtra(l.id) : onStartPractice(l.id));
             const status = !unlocked
               ? `Pass lesson ${li} to unlock`
-              : passed
+              : forTesting && !passed
+                ? 'Unlocked for testing'
+                : passed
                 ? `Best ${passed.bestCorrect}/${passed.total} · practise again any time`
                 : extra
                   ? `Extra practice: ${l.extra.length} questions to pass this lesson`
@@ -214,16 +222,17 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
                   <div className="font-extrabold leading-snug">{l.title}</div>
                   <div className="text-sm text-muted">{status}</div>
                 </button>
+                {!unlocked && TESTER_UNLOCK && <TesterUnlockButton what={`lesson ${li + 1}`} onClick={() => testerUnlock(lessonKey(l.id))} />}
                 {unlocked && (
                   <div className="flex shrink-0 gap-1.5">
                     <StepChip label="Lecture" active={!read} done={read} color={color} onClick={() => onOpenLecture(l.id)}>
                       <BookOpen size={17} />
                     </StepChip>
-                    <StepChip label="Practice" active={read && !passed && !extra} done={!!passed} disabled={!read} color={color} onClick={() => onStartPractice(l.id)}>
+                    <StepChip label="Practice" active={read && !passed && !extra} done={!!passed} disabled={!read && !forTesting} color={color} onClick={() => onStartPractice(l.id)}>
                       <Target size={17} />
                     </StepChip>
-                    {extra && (
-                      <StepChip label="Extra practice" active={!passed} done={false} color={color} onClick={() => onStartExtra(l.id)}>
+                    {(extra || (forTesting && l.extra.length > 0)) && (
+                      <StepChip label="Extra practice" active={extra && !passed} done={false} color={color} onClick={() => onStartExtra(l.id)}>
                         <Dumbbell size={17} />
                       </StepChip>
                     )}
@@ -234,19 +243,28 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
           })}
 
           {(() => {
-            const unlocked = lessons.every((l) => completed[lessonKey(l.id)]);
+            const earned = lessons.every((l) => completed[lessonKey(l.id)]);
+            const forTesting = !earned && testerOpen(testKey(m.id)); // TESTER
+            const unlocked = earned || forTesting;
             const best = completed[testKey(m.id)];
             return (
               <PathRow color={color} done={!!best}>
-                <NodeButton color={color} unlocked={unlocked} pulse={unlocked && !best} done={!!best} label={`Module Test${best ? ', completed' : unlocked ? '' : ', locked'}`} onClick={() => onStartTest(m.id)}>
+                <NodeButton color={color} unlocked={unlocked} pulse={earned && !best} done={!!best} label={`Module Test${best ? ', completed' : unlocked ? '' : ', locked'}`} onClick={() => onStartTest(m.id)}>
                   <Crown size={26} strokeWidth={2.4} />
                 </NodeButton>
                 <button type="button" disabled={!unlocked} onClick={() => onStartTest(m.id)} className="min-w-0 flex-1 text-left disabled:opacity-50">
                   <div className="font-extrabold">Module Test</div>
                   <div className="text-sm text-muted">
-                    {best ? `Best ${best.bestCorrect}/${best.total} · tap to try again` : unlocked ? `${TEST_QUESTIONS} mixed questions from the whole module` : 'Pass every lesson to unlock'}
+                    {best
+                      ? `Best ${best.bestCorrect}/${best.total} · tap to try again`
+                      : forTesting
+                        ? `Unlocked for testing · ${TEST_QUESTIONS} mixed questions from the whole module`
+                        : unlocked
+                          ? `${TEST_QUESTIONS} mixed questions from the whole module`
+                          : 'Pass every lesson to unlock'}
                   </div>
                 </button>
+                {!unlocked && TESTER_UNLOCK && <TesterUnlockButton what="the module test" onClick={() => testerUnlock(testKey(m.id))} />}
               </PathRow>
             );
           })()}
@@ -294,7 +312,22 @@ function NodeButton(p: { color: string; unlocked: boolean; pulse: boolean; done:
   );
 }
 
-function StepChip(p: { label: string; active: boolean; done: boolean; disabled?: boolean; color: string; onClick: () => void; children: ReactNode }) {
+/** TESTER: temporary, opens a locked lesson or module test without passing what comes before it. */
+function TesterUnlockButton({ what, onClick }: { what: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Unlock ${what} for testing`}
+      title={`Testing only: open ${what} without passing the lessons before it`}
+      className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border-2 border-dashed border-warn px-2.5 text-sm font-extrabold text-warn transition-colors hover:bg-warn/10"
+    >
+      <LockOpen size={16} /> Unlock
+    </button>
+  );
+}
+
+function StepChip(p:{ label: string; active: boolean; done: boolean; disabled?: boolean; color: string; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"

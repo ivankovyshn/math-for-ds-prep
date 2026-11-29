@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Trash2, Upload, X } from 'lucide-react';
+import { Download, Lock, Trash2, Upload, X } from 'lucide-react';
 import { exportProgress, isProgressData, useProgress } from '../store/useProgress.ts';
 import { Button, IconButton } from '../components/ui.tsx';
+import { TESTER_UNLOCK, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 /** Data management: move progress between devices, reset. */
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const testerUnlocked = useTesterUnlocks((s) => Object.keys(s.keys).length); // TESTER
 
   const download = () => {
     const blob = new Blob([JSON.stringify(exportProgress(), null, 2)], { type: 'application/json' });
@@ -38,6 +40,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   const reset = () => {
     if (window.confirm('Delete all progress (XP, streak, completed lessons, mistakes)? This cannot be undone.')) {
       useProgress.getState().reset();
+      useTesterUnlocks.getState().relockAll(); // TESTER
       setMessage('Progress reset.');
     }
   };
@@ -71,6 +74,20 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               </div>
               {message && <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm font-bold" role="status">{message}</p>}
             </section>
+
+            {TESTER_UNLOCK && ( // TESTER
+              <section className="space-y-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Testing</h3>
+                <p className="text-sm text-muted">
+                  {testerUnlocked
+                    ? `Unlocked with the Unlock button: ${testerUnlocked}. Lock them again to see the normal order; lessons you passed stay passed.`
+                    : 'The Unlock button next to a locked lesson opens it without passing the lessons before it.'}
+                </p>
+                <Button full tone="neutral" disabled={!testerUnlocked} onClick={() => { useTesterUnlocks.getState().relockAll(); setMessage('Testing unlocks removed.'); }}>
+                  <Lock size={18} /> Lock them again
+                </Button>
+              </section>
+            )}
 
             <section className="space-y-3">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Danger zone</h3>

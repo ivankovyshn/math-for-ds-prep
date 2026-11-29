@@ -33,6 +33,10 @@ Runs entirely in the browser. No account, no server, no API keys.
 - **Feedback drawer** — after every answer: the step-by-step first-principles breakdown and, if you were wrong,
   an explanation of why the option you picked is a trap.
 - **Module Test** — 8 mixed questions from the whole module, unlocked after every lesson is passed.
+- **Unlock (temporary, for testing)** — every locked lesson and module test has an Unlock button that opens it,
+  with its practice and extra practice, without passing what comes before it. Settings → Testing locks them
+  again. It is kept apart from progress (not exported). To remove it, set `TESTER_UNLOCK = false` in
+  `src/tester.ts`, or delete that file and the lines marked `TESTER`.
 - **Mistakes** — every missed question is queued. It leaves the queue after two correct answers in a row.
   A module shows 100 % only when its path is finished *and* its queue is empty.
 - **Review** — 15 mixed questions from the lessons passed so far, spread evenly over them; a lesson joins the
