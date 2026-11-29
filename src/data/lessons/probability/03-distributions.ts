@@ -66,7 +66,7 @@ For a discrete $X$ (values you can list) that is the <i>probability mass functio
             r`$P(X = 2) = \binom52\,0.2^2\,0.8^3 = 10\cdot 0.04\cdot 0.512 = 0.2048$.`,
             r`"At least one" is easiest through the complement "none": $P(X \ge 1) = 1 - P(X = 0) = 1 - 0.8^5 \approx 0.672$.`,
             r`Adding $5\cdot 0.2 = 1$ would be wrong: the events "email $i$ is opened" overlap.`,
-            r`"At least two" = 1 minus "zero or one": $P(X = 1) = 5\cdot 0.2\cdot 0.8^4 \approx 0.410$, so $P(X \ge 2) \approx 1 - 0.328 - 0.410 = 0.262$.`,
+            r`"At least two" = 1 minus "zero or one": $P(X = 1) = 5\cdot 0.2\cdot 0.8^4 = 0.4096$ and $P(X = 0) = 0.8^5 = 0.32768$, so $P(X \ge 2) = 1 - 0.32768 - 0.4096 = 0.26272 \approx 0.263$. Round only at the end: subtracting the rounded 0.328 and 0.410 would give 0.262.`,
           ],
         },
         {
