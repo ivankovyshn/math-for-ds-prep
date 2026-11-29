@@ -103,7 +103,7 @@ export default defineLesson({
         },
         {
           kind: 'code',
-          code: `data = np.array([2.1, 3.4, 1.9, 5.2, 4.4, 3.0])\nboot = [rng.choice(data, size=len(data), replace=True).mean()\n        for _ in range(5000)]\nprint(np.std(boot))   # bootstrap standard error of the mean`,
+          code: `import numpy as np\n\nrng = np.random.default_rng(0)\ndata = np.array([2.1, 3.4, 1.9, 5.2, 4.4, 3.0])\nboot = [rng.choice(data, size=len(data), replace=True).mean()\n        for _ in range(5000)]\nprint(np.std(boot))   # bootstrap standard error of the mean`,
         },
         {
           kind: 'box',

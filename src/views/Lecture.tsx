@@ -7,7 +7,8 @@ import { PREREQS } from '../data/prereqs.ts';
 import { LESSON_BY_ID } from '../data/questions.ts';
 import { useProgress } from '../store/useProgress.ts';
 import { Diagram } from '../components/Diagram.tsx';
-import { CodeWithOutput } from '../components/Pseudocode.tsx';
+import { CodeWithOutput, isPseudo } from '../components/Pseudocode.tsx';
+import { RunnableCode } from '../components/RunnableCode.tsx';
 import { OptionList } from '../components/QuestionCard.tsx';
 import { shuffle } from '../lib/session.ts';
 import { Inline, RichText, Tex } from '../components/RichText.tsx';
@@ -55,7 +56,7 @@ export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isToolsEvent(e)) return;
+      if (isToolsEvent(e) || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
       if (e.target instanceof HTMLElement && e.target.closest('button') && e.key === 'Enter') return;
       if (e.key === 'ArrowRight' || e.key === 'Enter') next();
       else if (e.key === 'ArrowLeft') back();
@@ -249,7 +250,7 @@ export function LectureBlockView({ block, picked, onPick }: { block: LectureBloc
     case 'code':
       return (
         <figure>
-          <CodeWithOutput code={block.code} output={block.output} />
+          {isPseudo(block.code) ? <CodeWithOutput code={block.code} output={block.output} /> : <RunnableCode code={block.code} output={block.output} />}
           {block.caption && (
             <figcaption className="mt-2 text-center text-sm text-muted">
               <Inline text={block.caption} />

@@ -45,6 +45,12 @@ Runs entirely in the browser. No account, no server, no API keys.
   closes). The calculator takes typed expressions (`sqrt(0.25/100)`, `C(5,2)*0.5^5`, `2π`, `5!`, `ans`) with a
   keypad and history; the scratchpad gives every question its own grid sheet (pen, eraser, undo, earlier sheets
   of the session). On a wide screen they dock on the right; on phones they open as a bottom sheet with two heights.
+- **Run Python in the lecture** — every Python example in the Programming lectures has Run and Edit buttons:
+  change a number, run it again (`Ctrl`/`⌘` + `Enter`), Reset restores the original. Python runs in the browser
+  with [Pyodide](https://pyodide.org), loaded from the jsDelivr CDN on the first run only (about 10 MB; NumPy is
+  fetched the first time a program imports it), in a worker that stops a program after 10 seconds. Questions have
+  no Run button: running the code would give the answer away. `npm run verify` checks that every lecture Python
+  block runs on its own and prints its stated output (`src/lib/python.ts`, `src/components/RunnableCode.tsx`).
 - Numeric questions are parametric: every attempt brings new numbers (same idea, same traps).
 - Every answer key is re-computed by `npm run verify` — for parametric questions, on 300 generated variants each.
 - Dark mode by default, light mode toggle. Keyboard: `1`–`5` select, `Enter` check / continue, `←` `→` in lectures.

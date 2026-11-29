@@ -40,7 +40,7 @@ function highlightPython(line: string): ReactNode[] {
 }
 
 /** Upper-case pseudocode keywords mean pseudocode; anything else is treated as Python. */
-const isPseudo = (code: string) => /\b(WHILE|END IF|INPUT:|OUTPUT:)\b/.test(code);
+export const isPseudo = (code: string) => /\b(WHILE|END IF|INPUT:|OUTPUT:)\b/.test(code);
 
 /** Monospace code block with line numbers and syntax highlighting (Python or pseudocode). */
 export function Pseudocode({ code }: { code: string }) {
@@ -58,17 +58,22 @@ export function Pseudocode({ code }: { code: string }) {
   );
 }
 
+/** Printed text under a code block, with a small label in front. */
+export function OutputBox({ label = 'Output', tone = 'muted', children }: { label?: string; tone?: 'muted' | 'danger'; children: ReactNode }) {
+  return (
+    <pre className={`overflow-x-auto rounded-xl bg-surface px-3 py-2 font-mono text-[13.5px] leading-6 sm:text-[15px] ${tone === 'danger' ? 'text-danger' : 'text-muted'}`}>
+      <span className="mr-2 select-none text-xs font-extrabold uppercase tracking-wider text-accent">{label}</span>
+      {children}
+    </pre>
+  );
+}
+
 /** Code with the text it prints underneath. */
 export function CodeWithOutput({ code, output }: { code: string; output?: string }) {
   return (
     <div className="space-y-1.5">
       <Pseudocode code={code} />
-      {output !== undefined && (
-        <pre className="overflow-x-auto rounded-xl bg-surface px-3 py-2 font-mono text-[13.5px] leading-6 text-muted sm:text-[15px]">
-          <span className="mr-2 select-none text-xs font-extrabold uppercase tracking-wider text-accent">Output</span>
-          {output}
-        </pre>
-      )}
+      {output !== undefined && <OutputBox>{output}</OutputBox>}
     </div>
   );
 }

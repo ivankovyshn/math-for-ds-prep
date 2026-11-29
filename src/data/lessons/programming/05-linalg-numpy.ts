@@ -95,7 +95,8 @@ export default defineLesson({
       blocks: [
         {
           kind: 'code',
-          code: `# Least squares: the normal equations, or lstsq directly\nw = np.linalg.solve(X.T @ X, X.T @ y)\nw, *_ = np.linalg.lstsq(X, y, rcond=None)\n\n# Covariance and PCA\nXc = X - X.mean(axis=0)\nS = Xc.T @ Xc / (len(X) - 1)\nvalues, vectors = np.linalg.eigh(S)   # ascending eigenvalues\npc1 = vectors[:, -1]                  # top principal direction`,
+          code: `import numpy as np\n\nX = np.array([[1, 2], [2, 1], [3, 4], [4, 3]])   # 4 examples, 2 features\ny = np.array([5, 4, 11, 10])\n\n# Least squares: the normal equations, or lstsq directly\nw = np.linalg.solve(X.T @ X, X.T @ y)\nw, *_ = np.linalg.lstsq(X, y, rcond=None)\n\n# Covariance and PCA\nXc = X - X.mean(axis=0)\nS = Xc.T @ Xc / (len(X) - 1)\nvalues, vectors = np.linalg.eigh(S)   # ascending eigenvalues\npc1 = vectors[:, -1]                  # top principal direction\nprint(w, values)`,
+          output: `[1. 2.] [0.66666667 2.66666667]`,
           caption: r`Every formula from the Linear Algebra and Statistics modules is one or two lines of NumPy.`,
         },
         {

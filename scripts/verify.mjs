@@ -2782,9 +2782,10 @@ for (const l of LESSONS) {
       // Titles are shown as plain text: maths in them would appear as raw $…$.
       if ((b.kind === 'box' || b.kind === 'example') && b.title.includes('$')) fail(l.id, `"${b.title}": titles are plain text, no $…$`);
       if (b.kind === 'diagram' && !DIAGRAMS.has(b.type)) fail(l.id, `unknown diagram "${b.type}"`);
-      // Lecture code with a stated output is run too (NumPy code only when NumPy is installed).
-      if (b.kind === 'code' && b.output !== undefined && (NUMPY || !usesNumpy(b.code)))
-        pyJobs.push({ tag: `${l.id} / ${s.title} (code block)`, q: { options: [{ id: 'a', label: b.output }], correctOptionId: 'a' }, code: withNumpyImport(b.code) });
+      // Lecture Python is run too (NumPy code only when NumPy is installed): it must print its stated output, and a
+      // block without one must still run on its own, since the lecture has a Run button on every Python block.
+      if (b.kind === 'code' && !/\b(WHILE|END IF|INPUT:|OUTPUT:)\b/.test(b.code) && (NUMPY || !usesNumpy(b.code)))
+        pyJobs.push({ tag: `${l.id} / ${s.title} (code block)`, q: { options: [{ id: 'a', label: b.output ?? '' }], correctOptionId: 'a' }, code: withNumpyImport(b.code), runsOnly: b.output === undefined });
       if (b.kind === 'quiz') {
         if (!b.id.startsWith(`${l.id}-q`)) fail(b.id, `quick-check id should start with ${l.id}-q`);
         if (b.options.length < 3 || b.options.length > 4) fail(b.id, 'a quick check needs 3–4 options');
@@ -2956,7 +2957,12 @@ if (pyJobs.length) {
     fail('python', `could not run python3 to check the programming answers: ${e.message.split('\n')[0]}`);
     outs = [];
   }
-  pyJobs.forEach((j, i) => outs[i] !== undefined && (j.nearest ? compareNearest : compareOutput)(j.tag, j.q, outs[i]));
+  pyJobs.forEach((j, i) => {
+    if (outs[i] === undefined) return;
+    if (j.runsOnly) {
+      if (outs[i].startsWith('!EXC ')) fail(j.tag, `the code does not run on its own: ${outs[i].slice(5)}`);
+    } else (j.nearest ? compareNearest : compareOutput)(j.tag, j.q, outs[i]);
+  });
   console.log(`Python: ${pyJobs.length} programs executed; ${NUMPY ? `NumPy ${NUMPY}: NumPy code run for real` : 'NumPy not installed: NumPy code checked by the re-implementation only'}.`);
 }
 
