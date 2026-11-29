@@ -23,8 +23,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Real NumPy, so that NumPy questions and lecture code are run, not only checked by the re-implementation.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install "numpy>=2,<3"
       - run: npm ci
       - run: npm run verify
+        env:
+          REQUIRE_NUMPY: 1
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

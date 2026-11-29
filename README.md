@@ -184,8 +184,11 @@ maximising the log-likelihood numerically, solving the normal equations or deriv
 optimization answers by running gradient descent, momentum and constrained searches numerically.
 Programming questions show Python in `codeSnippet` and their options are printed output in `<c>…</c>`:
 `npm run verify` runs every snippet with `python3` (all of them in one interpreter) and compares what it prints
-with the key, including lecture `code` blocks that state an `output`. NumPy is not required: NumPy questions
-are re-checked by a small re-implementation of the relevant semantics (shapes, axes, broadcasting, printing). In
+with the key, including lecture `code` blocks that state an `output`. NumPy questions are re-checked by a small
+re-implementation of the relevant semantics (shapes, axes, broadcasting, printing), so the check runs without
+NumPy. When `python3` has NumPy, their code is also run for real: "what does it print" questions must print the
+key, and seeded simulations ("About what number does this code print?") must print a number nearest the key.
+The deployment installs NumPy and sets `REQUIRE_NUMPY=1`, so it fails if NumPy is missing. In
 logic and proofs the variation comes from pools of statements, sets and functions rather than only from numbers.
 
 ```ts

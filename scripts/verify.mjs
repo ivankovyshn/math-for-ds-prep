@@ -2697,10 +2697,36 @@ const DIAGRAMS = new Set([...diagramSource.matchAll(/^  (\w+): \{$/gm)].map((m) 
 
 /** Python programs collected from the checks, run together at the end. */
 const pyJobs = [];
+/**
+ * With real NumPy available, NumPy questions and lecture code are also run, on top of the re-implementation of
+ * NumPy below (which keeps the check working without NumPy). The deployment sets REQUIRE_NUMPY=1.
+ */
+const NUMPY = (() => {
+  try {
+    return execFileSync('python3', ['-c', 'import numpy; print(numpy.__version__)'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return null;
+  }
+})();
+if (!NUMPY && process.env.REQUIRE_NUMPY) fail('numpy', 'REQUIRE_NUMPY is set, but python3 cannot import numpy');
+const usesNumpy = (code) => /import numpy|\bnp\./.test(code ?? '');
+/** Lecture code after a lesson's first block relies on its `import numpy as np`; each block is run on its own. */
+const withNumpyImport = (code) => (/\bnp\./.test(code) && !/import numpy/.test(code) ? `import numpy as np\n\n${code}` : code);
+/** Seeded simulations ("About what number does this code print?"): the printed number must be nearest the key. */
+const SIMULATION_PROMPT = /^About what number does this code print\?/;
+function compareNearest(tag, q, out) {
+  const printed = out.trim();
+  const x = Number(printed);
+  if (printed === '' || !Number.isFinite(x)) return fail(tag, `the simulation prints "${printed.slice(0, 60)}", not one number`);
+  if (q.options.some((o) => typeof o.value !== 'number')) return fail(tag, 'a simulation question needs a numeric value on every option');
+  const nearest = q.options.reduce((best, o) => (Math.abs(o.value - x) < Math.abs(best.value - x) ? o : best));
+  if (nearest.id !== q.correctOptionId) fail(tag, `the simulation prints ${printed}, nearest option ${nearest.id}, key ${q.correctOptionId}`);
+}
 /** Option labels hold printed output as <c>…</c>; compare the text itself. */
 const plain = (label) => label.replace(/<\/?c>/g, '').replace(/\$/g, '').trim();
 function compareOutput(tag, q, out) {
-  const printed = out.trim();
+  // The runner reports an exception as "!EXC ValueError: message"; the option names just the error.
+  const printed = out.startsWith('!EXC ') ? out.slice(5).split(':')[0] : out.trim();
   const correct = q.options.find((o) => o.id === q.correctOptionId);
   if (plain(correct.label) !== printed) fail(tag, `the code prints "${printed}", key option ${correct.id} is "${plain(correct.label)}"`);
   for (const o of q.options) if (o.id !== correct.id && plain(o.label) === printed) fail(tag, `distractor ${o.id} is what the code prints`);
@@ -2756,9 +2782,9 @@ for (const l of LESSONS) {
       // Titles are shown as plain text: maths in them would appear as raw $…$.
       if ((b.kind === 'box' || b.kind === 'example') && b.title.includes('$')) fail(l.id, `"${b.title}": titles are plain text, no $…$`);
       if (b.kind === 'diagram' && !DIAGRAMS.has(b.type)) fail(l.id, `unknown diagram "${b.type}"`);
-      // Lecture code with a stated output is run too (NumPy code cannot run here and is skipped).
-      if (b.kind === "code" && b.output !== undefined && !/import numpy|\bnp\./.test(b.code))
-        pyJobs.push({ tag: `${l.id} / ${s.title} (code block)`, q: { options: [{ id: 'a', label: b.output }], correctOptionId: 'a' }, code: b.code });
+      // Lecture code with a stated output is run too (NumPy code only when NumPy is installed).
+      if (b.kind === 'code' && b.output !== undefined && (NUMPY || !usesNumpy(b.code)))
+        pyJobs.push({ tag: `${l.id} / ${s.title} (code block)`, q: { options: [{ id: 'a', label: b.output }], correctOptionId: 'a' }, code: withNumpyImport(b.code) });
       if (b.kind === 'quiz') {
         if (!b.id.startsWith(`${l.id}-q`)) fail(b.id, `quick-check id should start with ${l.id}-q`);
         if (b.options.length < 3 || b.options.length > 4) fail(b.id, 'a quick check needs 3–4 options');
@@ -2885,7 +2911,14 @@ function verifyKey(q, tag = q.id) {
   }
   recomputed++;
   // Programming questions: the answer is printed text, compared with the option labels.
-  if (res && typeof res === 'object' && 'py' in res) {
+  const ranAsPython = res && typeof res === 'object' && 'py' in res;
+  // With NumPy installed, NumPy code is run for real too: "what does it print" questions must print the key,
+  // seeded simulations must print a number nearest the key. Other NumPy questions (fill the gap, standard errors) are not run.
+  if (NUMPY && !ranAsPython && usesNumpy(q.codeSnippet)) {
+    if (res && typeof res === 'object' && 'out' in res) pyJobs.push({ tag: `${tag} (real NumPy)`, q, code: q.codeSnippet });
+    else if (SIMULATION_PROMPT.test(q.promptText)) pyJobs.push({ tag: `${tag} (real NumPy)`, q, code: q.codeSnippet, nearest: true });
+  }
+  if (ranAsPython) {
     pyJobs.push({ tag, q, code: res.py });
     return;
   }
@@ -2923,8 +2956,8 @@ if (pyJobs.length) {
     fail('python', `could not run python3 to check the programming answers: ${e.message.split('\n')[0]}`);
     outs = [];
   }
-  pyJobs.forEach((j, i) => outs[i] !== undefined && compareOutput(j.tag, j.q, outs[i]));
-  console.log(`Python: ${pyJobs.length} programs executed.`);
+  pyJobs.forEach((j, i) => outs[i] !== undefined && (j.nearest ? compareNearest : compareOutput)(j.tag, j.q, outs[i]));
+  console.log(`Python: ${pyJobs.length} programs executed; ${NUMPY ? `NumPy ${NUMPY}: NumPy code run for real` : 'NumPy not installed: NumPy code checked by the re-implementation only'}.`);
 }
 
 console.log(`Lessons: ${LESSONS.length}   Questions: ${QUESTIONS.length}`);
