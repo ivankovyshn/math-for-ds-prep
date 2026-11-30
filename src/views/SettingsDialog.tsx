@@ -4,13 +4,16 @@ import { Coffee, Download, Lock, Trash2, Upload, X } from 'lucide-react';
 import { exportProgress, isProgressData, useProgress } from '../store/useProgress.ts';
 import { Button, ButtonLink, IconButton } from '../components/ui.tsx';
 import { SUPPORT_URL } from '../components/Support.tsx';
+import { AccountSection } from '../components/Account.tsx';
+import { useAccount } from '../lib/account.ts';
 import { TESTER_UNLOCK, useTesterUnlocks } from '../tester.ts'; // TESTER
 
-/** Data management: move progress between devices, reset. */
+/** Account and data: sign in, move progress between devices, reset. */
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
   const testerUnlocked = useTesterUnlocks((s) => Object.keys(s.keys).length); // TESTER
+  const signedIn = useAccount((s) => s.status === 'signed-in');
 
   const download = () => {
     const blob = new Blob([JSON.stringify(exportProgress(), null, 2)], { type: 'application/json' });
@@ -39,7 +42,8 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   };
 
   const reset = () => {
-    if (window.confirm('Delete all progress (streak, completed lessons, mistakes)? This cannot be undone.')) {
+    const where = signedIn ? ' here and in your profile, so on every device you sign in on' : '';
+    if (window.confirm(`Delete all progress (streak, completed lessons, mistakes)${where}? This cannot be undone.`)) {
       useProgress.getState().reset();
       useTesterUnlocks.getState().relockAll(); // TESTER
       setMessage('Progress reset.');
@@ -65,9 +69,15 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               <IconButton label="Close" onClick={onClose}><X size={20} /></IconButton>
             </div>
 
+            <AccountSection />
+
             <section className="space-y-3">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Move progress to another device</h3>
-              <p className="text-sm text-muted">Progress lives in this browser. Export it to a file and import that file on your phone or another computer.</p>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">{signedIn ? 'Progress file' : 'Move progress to another device'}</h3>
+              <p className="text-sm text-muted">
+                {signedIn
+                  ? 'Your progress follows your profile. You can still export it to a file as a backup, or import a file.'
+                  : 'Progress lives in this browser. Export it to a file and import that file on your phone or another computer.'}
+              </p>
               <div className="flex gap-3">
                 <Button full tone="accent" onClick={download}><Download size={18} /> Export</Button>
                 <Button full tone="neutral" onClick={() => fileInput.current?.click()}><Upload size={18} /> Import</Button>
@@ -93,7 +103,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             <section className="space-y-3">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Support the project</h3>
               <p className="text-sm text-muted">
-                The course is free, with no ads and no sign-up. If it helped you, you can thank the author with a donation
+                The course is free, with no ads and no sign-up needed. If it helped you, you can thank the author with a donation
                 to a Monobank jar.
               </p>
               <ButtonLink full tone="neutral" href={SUPPORT_URL}><Coffee size={18} /> Support the project</ButtonLink>

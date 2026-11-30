@@ -58,6 +58,26 @@ Runs entirely in the browser. No account, no server, no API keys.
 - **Support** — a link to the author's Monobank jar in Settings, at the foot of the home screen and after a passed
   module test; never inside a lesson, no pop-ups. The address is `SUPPORT_URL` in `src/components/Support.tsx`
   and is repeated in `.github/FUNDING.yml` (GitHub's Sponsor button): change both together.
+- **Sign in with Google (optional)** — keeps the progress in the learner's profile as well as in the browser, so
+  it follows them to other devices. Settings → Account; the header shows their picture. Without signing in
+  nothing changes. What is stored is listed on the Privacy page (`public/privacy.html`).
+
+## Sign-in and sync (Firebase)
+
+Sign-in uses Firebase Authentication (Google) and keeps one Cloud Firestore document per learner,
+`progress/{uid}` = `{ json, schema, updatedAt }`. The config is `FIREBASE_CONFIG` in `src/firebase.config.ts`
+(public by design; `null` hides sign-in). The rules are in `firestore.rules`: paste them in the Firebase console
+(Firestore Database → Rules → Publish) whenever they change. New sites need their domain added under
+Authentication → Settings → Authorized domains.
+
+- The Firebase code (`src/lib/cloud.ts`) is a separate chunk, fetched only when Settings opens or a learner who
+  signed in before comes back (`src/lib/account.ts`), so the course stays as light for everyone else.
+- The browser stays the working copy and works offline. A change is saved to the profile 1.5 s later (and again
+  when the connection returns). When the page opens or comes back into view, the profile copy is fetched: with no
+  unsaved changes here the browser takes it; with unsaved changes (the first sign-in on a device, or work done
+  offline) the two are merged by `mergeProgress` (`src/lib/mergeProgress.ts`): nothing earned on either side is lost.
+- The theme stays per device; tester unlocks are not synced. Signing out keeps the progress in the browser;
+  "Delete the copy in your profile" removes the Firestore document and signs out.
 
 ## Run it locally
 

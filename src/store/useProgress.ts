@@ -78,6 +78,16 @@ export function upgradeSplitLessons(d: ProgressData): ProgressData {
   return { ...d, completedNodes, lecturesRead, extraUnlocked, mistakes };
 }
 
+/**
+ * Takes only the known fields of exported or synced progress (older files may carry exam results or XP), and
+ * upgrades data saved before the lesson split (no `schema`, or below 4) like saved progress.
+ */
+export function cleanProgress(data: ProgressData & { schema?: number }): ProgressData {
+  const { streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
+  const clean = { ...initial, streakCount: streakCount ?? 0, lastActiveDate: lastActiveDate ?? null, completedNodes: completedNodes ?? {}, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes: mistakes ?? {}, theme: theme ?? 'dark' };
+  return (data.schema ?? 3) < 4 ? upgradeSplitLessons(clean) : clean;
+}
+
 /** Correct answers in a row (in Review) needed to clear a mistake. */
 export const REVIEW_CLEAR_STREAK = 2;
 
@@ -137,13 +147,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
-      // Files exported before v3 may still carry exam results, and older files XP; only known fields are taken.
-      // Files exported before the lesson split (no `schema`, or below 4) are upgraded like saved progress.
-      importData: (data) => {
-        const { streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
-        const clean = { ...initial, streakCount, lastActiveDate, completedNodes, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes, theme: theme ?? 'dark' };
-        set(((data as { schema?: number }).schema ?? 3) < 4 ? upgradeSplitLessons(clean) : clean);
-      },
+      importData: (data) => set(cleanProgress(data)),
 
       reset: () => set((s) => ({ ...initial, theme: s.theme })),
     }),

@@ -9,6 +9,7 @@ import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
 import { IconButton } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
 import { SupportLink } from '../components/Support.tsx';
+import { AccountButton, StorageNote } from '../components/Account.tsx';
 import { TESTER_UNLOCK, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 interface Props {
@@ -48,6 +49,7 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
         <IconButton label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
           {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
         </IconButton>
+        <AccountButton onClick={() => setSettingsOpen(true)} />
         <IconButton label="Settings and data" onClick={() => setSettingsOpen(true)}>
           <SettingsIcon size={20} />
         </IconButton>
@@ -103,9 +105,9 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
       </div>
 
       <footer className="mt-10 space-y-2 text-center text-xs text-muted">
-        <p>Progress is stored in this browser only. Use Settings to export or import it.</p>
+        <StorageNote />
         <p>
-          Free, with no ads and no sign-up. If it helps you, you can <SupportLink>support the project</SupportLink>.
+          Free, with no ads and no sign-up needed. If it helps you, you can <SupportLink>support the project</SupportLink>.
         </p>
       </footer>
 
