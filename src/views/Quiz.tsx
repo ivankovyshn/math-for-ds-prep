@@ -12,6 +12,7 @@ import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
 import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
 import { LectureBlockView } from './Lecture.tsx';
 import { SupportLink } from '../components/Support.tsx';
+import { StreakCelebration } from '../components/Streak.tsx';
 
 export interface QuizProps {
   title: string;
@@ -53,6 +54,8 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
   const [bestCombo, setBestCombo] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [outcome, setOutcome] = useState<null | Outcome>(null);
+  // The first session finished today shows the streak before its result.
+  const [celebrate, setCelebrate] = useState(false);
   // A lesson that was already passed stays passed; Practice 1 only gates the first pass.
   const [wasCompleted] = useState(() => !!(nodeKey && useProgress.getState().completedNodes[nodeKey]));
   const [timeLeft, setTimeLeft] = useState(secondsPerQuestion ?? 0);
@@ -90,7 +93,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
   };
 
   const finish = (result: 'passed' | 'failed') => {
-    touchStreak();
+    setCelebrate(touchStreak());
     const mistakes = idx + 1 - correctCount;
     const tooMany = maxMistakes !== undefined && mistakes > maxMistakes;
     if (onUnlockExtra && (result === 'failed' || tooMany)) onUnlockExtra();
@@ -143,6 +146,8 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  if (outcome && celebrate) return <StreakCelebration onContinue={() => setCelebrate(false)} />;
 
   if (outcome) {
     return (
@@ -475,7 +480,7 @@ function ResultScreen(p: {
       </div>
       <div className="grid w-full grid-cols-2 gap-3">
         <Stat label="Correct" value={`${p.correct}/${finished ? p.total : p.answered}`} tone="text-primary" />
-        <Stat label="Best streak" value={String(p.bestCombo)} tone="text-accent" />
+        <Stat label="Best in a row" value={String(p.bestCombo)} tone="text-accent" />
       </div>
       <div className="flex w-full flex-col gap-3">
         {!passed && p.onStartExtra && (

@@ -36,6 +36,8 @@ const setDirty = (dirty: boolean) => uid && writeFlag({ uid, dirty });
 const synced = (s: ProgressData): Omit<ProgressData, 'theme'> => ({
   streakCount: s.streakCount,
   lastActiveDate: s.lastActiveDate,
+  activeDays: s.activeDays,
+  longestStreak: s.longestStreak,
   completedNodes: s.completedNodes,
   lecturesRead: s.lecturesRead,
   extraUnlocked: s.extraUnlocked,

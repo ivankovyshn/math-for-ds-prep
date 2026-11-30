@@ -22,7 +22,7 @@ Runs entirely in the browser. No account, no server, no API keys.
   section at a time, with definition / key-fact / trap boxes, step-by-step worked examples and 2–3 quick checks:
   multiple-choice questions with an instant explanation and no hearts. Answering a section's quick checks
   opens the next section; reading to the end unlocks the practice.
-- **Practice 1** — 6 questions per lesson, easiest first, 3 hearts, streak counter. At most one mistake
+- **Practice 1** — 6 questions per lesson, easiest first, 3 hearts, a counter of correct answers in a row. At most one mistake
   passes the lesson.
 - **Extra practice (Practice 2)** — opens when Practice 1 ends with two or more mistakes (or out of hearts):
   6 new, gentler questions on the same ideas and traps. Passing it also passes the lesson.
@@ -41,6 +41,11 @@ Runs entirely in the browser. No account, no server, no API keys.
   A module shows 100 % only when its path is finished *and* its queue is empty.
 - **Review** — 15 mixed questions from the lessons passed so far, spread evenly over them; a lesson joins the
   pool as soon as it is passed. No hearts, instant feedback; missed questions go to Mistakes.
+- **Daily streak** — a day counts when any practice session is finished on it (lesson, module test, Mistakes,
+  Review). The flame in the header is an outline while today is still to do and lights up once it is done; it
+  opens the streak panel: the last seven days, a month calendar of practiced days, the longest streak and the
+  number of days practiced. The first session of a day ends with a streak screen before its result. Skipping a
+  whole day ends the streak (`src/lib/streak.ts`, `src/components/Streak.tsx`).
 - **Calculator and scratchpad** — in lectures and every kind of practice (`C` / `N` or the header buttons, `Esc`
   closes). The calculator takes typed expressions (`sqrt(0.25/100)`, `C(5,2)*0.5^5`, `2π`, `5!`, `ans`) with a
   keypad and history; the scratchpad gives every question its own grid sheet (pen, eraser, undo, earlier sheets

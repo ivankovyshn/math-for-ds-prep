@@ -2,12 +2,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { MistakeEntry } from '../types.ts';
 import { RENAMED_QUESTIONS, SPLIT_LESSONS } from '../data/renamed.ts';
+import { addDays, daysOfStreak, localDate } from '../lib/streak.ts';
+
+export { localDate };
 
 /**
  * Everything that describes a learner. This is the only state that is persisted.
  *
  * Migration note: the shape maps directly onto tables —
- *   profile(streak_count, last_active_date, theme)
+ *   profile(streak_count, last_active_date, longest_streak, theme)
+ *   active_days(day)
  *   completed_nodes(node_key, best_correct, total, completed_at)   -- node_key: lesson:<id> | boss:<module>
  *   lectures_read(lesson_id, read_at)
  *   extra_unlocked(lesson_id, unlocked_at)
@@ -19,6 +23,9 @@ export interface ProgressData {
   streakCount: number;
   /** Local date (YYYY-MM-DD) of the last finished session. */
   lastActiveDate: string | null;
+  /** Every local date (YYYY-MM-DD) on which a session was finished, oldest first. */
+  activeDays: string[];
+  longestStreak: number;
   completedNodes: Record<string, { bestCorrect: number; total: number; completedAt: string }>;
   /** lessonId -> ISO time the lecture was first read to the end. */
   lecturesRead: Record<string, string>;
@@ -34,7 +41,8 @@ interface ProgressActions {
   completeNode: (key: string, correct: number, total: number) => void;
   markLectureRead: (lessonId: string) => void;
   unlockExtra: (lessonId: string) => void;
-  touchStreak: () => void;
+  /** Counts today for the streak. Returns true when this is today's first finished session. */
+  touchStreak: () => boolean;
   toggleTheme: () => void;
   importData: (data: ProgressData) => void;
   reset: () => void;
@@ -43,6 +51,8 @@ interface ProgressActions {
 const initial: ProgressData = {
   streakCount: 0,
   lastActiveDate: null,
+  activeDays: [],
+  longestStreak: 0,
   completedNodes: {},
   lecturesRead: {},
   extraUnlocked: {},
@@ -50,14 +60,14 @@ const initial: ProgressData = {
   theme: 'dark',
 };
 
-export const localDate = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const yesterday = () => addDays(localDate(), -1);
 
-const yesterday = () => {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return localDate(d);
-};
+/** Progress saved before days were recorded one by one has only the streak: its days are filled in from it. */
+function withStreakHistory<T extends Partial<ProgressData>>(d: T): T & Pick<ProgressData, 'activeDays' | 'longestStreak'> {
+  const streakCount = d.streakCount ?? 0;
+  const activeDays = Array.isArray(d.activeDays) ? d.activeDays : daysOfStreak(streakCount, d.lastActiveDate ?? null);
+  return { ...d, activeDays, longestStreak: Math.max(d.longestStreak ?? 0, streakCount) };
+}
 
 /**
  * Version 4 split five overloaded lessons in two. A learner who passed (or read) the original lesson keeps both
@@ -83,8 +93,8 @@ export function upgradeSplitLessons(d: ProgressData): ProgressData {
  * upgrades data saved before the lesson split (no `schema`, or below 4) like saved progress.
  */
 export function cleanProgress(data: ProgressData & { schema?: number }): ProgressData {
-  const { streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
-  const clean = { ...initial, streakCount: streakCount ?? 0, lastActiveDate: lastActiveDate ?? null, completedNodes: completedNodes ?? {}, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes: mistakes ?? {}, theme: theme ?? 'dark' };
+  const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
+  const clean = { ...initial, ...withStreakHistory({ streakCount: streakCount ?? 0, lastActiveDate: lastActiveDate ?? null, activeDays, longestStreak }), completedNodes: completedNodes ?? {}, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes: mistakes ?? {}, theme: theme ?? 'dark' };
   return (data.schema ?? 3) < 4 ? upgradeSplitLessons(clean) : clean;
 }
 
@@ -93,7 +103,7 @@ export const REVIEW_CLEAR_STREAK = 2;
 
 export const useProgress = create<ProgressData & ProgressActions>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...initial,
 
       recordAnswer: (questionId, correct, inReview, seed) =>
@@ -135,15 +145,19 @@ export const useProgress = create<ProgressData & ProgressActions>()(
       unlockExtra: (lessonId) =>
         set((s) => (s.extraUnlocked[lessonId] ? {} : { extraUnlocked: { ...s.extraUnlocked, [lessonId]: new Date().toISOString() } })),
 
-      touchStreak: () =>
-        set((s) => {
-          const today = localDate();
-          if (s.lastActiveDate === today) return {};
-          return {
-            lastActiveDate: today,
-            streakCount: s.lastActiveDate === yesterday() ? s.streakCount + 1 : 1,
-          };
-        }),
+      touchStreak: () => {
+        const s = get();
+        const today = localDate();
+        if (s.lastActiveDate === today) return false;
+        const streakCount = s.lastActiveDate === yesterday() ? s.streakCount + 1 : 1;
+        set({
+          lastActiveDate: today,
+          streakCount,
+          activeDays: s.activeDays.includes(today) ? s.activeDays : [...s.activeDays, today],
+          longestStreak: Math.max(s.longestStreak, streakCount),
+        });
+        return true;
+      },
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
@@ -153,14 +167,15 @@ export const useProgress = create<ProgressData & ProgressActions>()(
     }),
     {
       name: 'mathds-progress',
-      version: 5,
+      version: 6,
       // v1 was the entrance-exam trainer: its questions are gone, so only the streak and theme carry over.
       migrate: (persisted, version) => {
         const old = (persisted ?? {}) as Partial<ProgressData>;
-        if (version < 2) return { ...initial, streakCount: old.streakCount ?? 0, lastActiveDate: old.lastActiveDate ?? null, theme: old.theme ?? 'dark' };
+        if (version < 2) return withStreakHistory({ ...initial, streakCount: old.streakCount ?? 0, lastActiveDate: old.lastActiveDate ?? null, theme: old.theme ?? 'dark', activeDays: undefined });
         // v3 retired the exam simulator: its results are dropped. v5 retired XP.
         const { examResults: _dropped, xp: _xp, ...rest } = old as Partial<ProgressData> & { examResults?: unknown; xp?: unknown };
-        const data = { ...initial, ...rest };
+        // v6 records the days of the streak.
+        const data = withStreakHistory({ ...initial, ...rest, activeDays: rest.activeDays });
         // v4 split five lessons in two.
         return version < 4 ? upgradeSplitLessons(data) : data;
       },
@@ -175,11 +190,11 @@ export function currentStreak(s: Pick<ProgressData, 'streakCount' | 'lastActiveD
 }
 
 /** The saved-progress layout an export file follows (see importData). */
-export const PROGRESS_SCHEMA = 4;
+export const PROGRESS_SCHEMA = 5;
 
 export function exportProgress(): ProgressData & { schema: number } {
-  const { streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = useProgress.getState();
-  return { schema: PROGRESS_SCHEMA, streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme };
+  const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = useProgress.getState();
+  return { schema: PROGRESS_SCHEMA, streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, theme };
 }
 
 export function isProgressData(x: unknown): x is ProgressData {

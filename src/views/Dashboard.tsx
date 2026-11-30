@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Dumbbell, Flame, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target } from 'lucide-react';
+import { BookOpen, Check, Crown, Dumbbell, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target } from 'lucide-react';
 import type { Lesson, ModuleId } from '../types.ts';
 import { TEST_QUESTIONS, MODULES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
 import { LESSONS, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
-import { currentStreak, useProgress, type ProgressData } from '../store/useProgress.ts';
+import { useProgress, type ProgressData } from '../store/useProgress.ts';
 import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
 import { IconButton } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
 import { SupportLink } from '../components/Support.tsx';
 import { AccountButton, StorageNote } from '../components/Account.tsx';
+import { StreakButton } from '../components/Streak.tsx';
 import { TESTER_UNLOCK, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 interface Props {
@@ -22,7 +23,6 @@ interface Props {
 }
 
 export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStartTest, onStartMistakes, onStartReview }: Props) {
-  const streak = useProgress((s) => currentStreak(s));
   const theme = useProgress((s) => s.theme);
   const toggleTheme = useProgress((s) => s.toggleTheme);
   const completed = useProgress((s) => s.completedNodes);
@@ -43,9 +43,7 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
           <div className="text-[15px] font-extrabold leading-[1.15] sm:text-lg">Math Foundations <span className="whitespace-nowrap">of Data Science</span></div>
           <div className="hidden text-[11px] font-bold uppercase tracking-wider text-muted sm:block">Lectures + practice</div>
         </div>
-        <span className={`flex items-center gap-1 rounded-xl px-2.5 py-2 font-extrabold tabular-nums ${streak > 0 ? 'text-warn' : 'text-muted'}`} title="Daily streak">
-          <Flame size={20} fill={streak > 0 ? 'currentColor' : 'none'} /> {streak}
-        </span>
+        <StreakButton />
         <IconButton label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
           {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
         </IconButton>
