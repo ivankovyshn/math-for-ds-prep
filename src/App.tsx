@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ModuleId, Question } from './types.ts';
-import { TEST_BONUS_XP, LESSON_BONUS_XP, MODULE_BY_ID, PRACTICE_MAX_MISTAKES, testKey, lessonKey } from './data/modules.ts';
+import { MODULE_BY_ID, PRACTICE_MAX_MISTAKES, testKey, lessonKey } from './data/modules.ts';
 import { LESSONS, LESSON_BY_ID, lessonsOf } from './data/questions.ts';
 import { buildExtraSession, buildLessonSession, buildMistakes, buildMixedReview, buildModuleTest } from './lib/session.ts';
 import { useProgress } from './store/useProgress.ts';
@@ -94,7 +94,6 @@ export default function App() {
           questions={view.questions}
           mode="lesson"
           nodeKey={lessonKey(lesson.id)}
-          bonusXp={LESSON_BONUS_XP}
           onExit={home}
           onRetry={() => startPractice(lesson.id)}
           onOpenLecture={() => openLecture(lesson.id)}
@@ -114,7 +113,6 @@ export default function App() {
           questions={view.questions}
           mode="lesson"
           nodeKey={lessonKey(lesson.id)}
-          bonusXp={LESSON_BONUS_XP}
           onExit={home}
           onRetry={() => startExtra(lesson.id)}
           onOpenLecture={() => openLecture(lesson.id)}
@@ -130,7 +128,6 @@ export default function App() {
           questions={view.questions}
           mode="lesson"
           nodeKey={testKey(view.moduleId)}
-          bonusXp={TEST_BONUS_XP}
           onExit={home}
           onRetry={() => startTest(view.moduleId)}
           askSupport

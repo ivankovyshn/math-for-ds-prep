@@ -63,8 +63,6 @@ export const testKey = (moduleId: ModuleId) => `boss:${moduleId}`;
 export const HEARTS_PER_SESSION = 3;
 /** Practice 1 completes a lesson with at most this many mistakes; more open Extra practice. */
 export const PRACTICE_MAX_MISTAKES = 1;
-export const LESSON_BONUS_XP = 20;
-export const TEST_BONUS_XP = 50;
 export const TEST_QUESTIONS = 8;
 /** Review: questions per session, spread evenly over the lessons passed so far. */
 export const REVIEW_QUESTIONS = 15;

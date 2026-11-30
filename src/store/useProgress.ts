@@ -7,7 +7,7 @@ import { RENAMED_QUESTIONS, SPLIT_LESSONS } from '../data/renamed.ts';
  * Everything that describes a learner. This is the only state that is persisted.
  *
  * Migration note: the shape maps directly onto tables —
- *   profile(xp, streak_count, last_active_date, theme)
+ *   profile(streak_count, last_active_date, theme)
  *   completed_nodes(node_key, best_correct, total, completed_at)   -- node_key: lesson:<id> | boss:<module>
  *   lectures_read(lesson_id, read_at)
  *   extra_unlocked(lesson_id, unlocked_at)
@@ -16,7 +16,6 @@ import { RENAMED_QUESTIONS, SPLIT_LESSONS } from '../data/renamed.ts';
  * adapter that reads and writes these rows; the components do not need to change.
  */
 export interface ProgressData {
-  xp: number;
   streakCount: number;
   /** Local date (YYYY-MM-DD) of the last finished session. */
   lastActiveDate: string | null;
@@ -30,7 +29,6 @@ export interface ProgressData {
 }
 
 interface ProgressActions {
-  addXp: (amount: number) => void;
   /** Logs an answer. `inReview` answers can clear a mistake; others can only add one. */
   recordAnswer: (questionId: string, correct: boolean, inReview: boolean, seed?: number) => void;
   completeNode: (key: string, correct: number, total: number) => void;
@@ -43,7 +41,6 @@ interface ProgressActions {
 }
 
 const initial: ProgressData = {
-  xp: 0,
   streakCount: 0,
   lastActiveDate: null,
   completedNodes: {},
@@ -88,8 +85,6 @@ export const useProgress = create<ProgressData & ProgressActions>()(
   persist(
     (set) => ({
       ...initial,
-
-      addXp: (amount) => set((s) => ({ xp: s.xp + amount })),
 
       recordAnswer: (questionId, correct, inReview, seed) =>
         set((s) => {
@@ -142,11 +137,11 @@ export const useProgress = create<ProgressData & ProgressActions>()(
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
-      // Files exported before v3 may still carry exam results; only known fields are taken.
+      // Files exported before v3 may still carry exam results, and older files XP; only known fields are taken.
       // Files exported before the lesson split (no `schema`, or below 4) are upgraded like saved progress.
       importData: (data) => {
-        const { xp, streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
-        const clean = { ...initial, xp, streakCount, lastActiveDate, completedNodes, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes, theme: theme ?? 'dark' };
+        const { streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
+        const clean = { ...initial, streakCount, lastActiveDate, completedNodes, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes, theme: theme ?? 'dark' };
         set(((data as { schema?: number }).schema ?? 3) < 4 ? upgradeSplitLessons(clean) : clean);
       },
 
@@ -154,13 +149,13 @@ export const useProgress = create<ProgressData & ProgressActions>()(
     }),
     {
       name: 'mathds-progress',
-      version: 4,
-      // v1 was the entrance-exam trainer: its questions are gone, so only XP, streak and theme carry over.
+      version: 5,
+      // v1 was the entrance-exam trainer: its questions are gone, so only the streak and theme carry over.
       migrate: (persisted, version) => {
         const old = (persisted ?? {}) as Partial<ProgressData>;
-        if (version < 2) return { ...initial, xp: old.xp ?? 0, streakCount: old.streakCount ?? 0, lastActiveDate: old.lastActiveDate ?? null, theme: old.theme ?? 'dark' };
-        // v3 retired the exam simulator: its results are dropped.
-        const { examResults: _dropped, ...rest } = old as Partial<ProgressData> & { examResults?: unknown };
+        if (version < 2) return { ...initial, streakCount: old.streakCount ?? 0, lastActiveDate: old.lastActiveDate ?? null, theme: old.theme ?? 'dark' };
+        // v3 retired the exam simulator: its results are dropped. v5 retired XP.
+        const { examResults: _dropped, xp: _xp, ...rest } = old as Partial<ProgressData> & { examResults?: unknown; xp?: unknown };
         const data = { ...initial, ...rest };
         // v4 split five lessons in two.
         return version < 4 ? upgradeSplitLessons(data) : data;
@@ -179,15 +174,14 @@ export function currentStreak(s: Pick<ProgressData, 'streakCount' | 'lastActiveD
 export const PROGRESS_SCHEMA = 4;
 
 export function exportProgress(): ProgressData & { schema: number } {
-  const { xp, streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = useProgress.getState();
-  return { schema: PROGRESS_SCHEMA, xp, streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme };
+  const { streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = useProgress.getState();
+  return { schema: PROGRESS_SCHEMA, streakCount, lastActiveDate, completedNodes, lecturesRead, extraUnlocked, mistakes, theme };
 }
 
 export function isProgressData(x: unknown): x is ProgressData {
   if (!x || typeof x !== 'object') return false;
   const d = x as Record<string, unknown>;
   return (
-    typeof d.xp === 'number' &&
     typeof d.completedNodes === 'object' && d.completedNodes !== null &&
     typeof d.mistakes === 'object' && d.mistakes !== null
   );

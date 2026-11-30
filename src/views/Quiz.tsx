@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, CheckCircle2, ChevronDown, Clock, Dumbbell, Flame, Heart, HeartCrack, Lightbulb, Target, Trophy, X, XCircle, Zap } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, Clock, Dumbbell, Flame, Heart, HeartCrack, Lightbulb, Target, Trophy, X, XCircle } from 'lucide-react';
 import type { LectureSection, Question } from '../types.ts';
 import { LESSON_BY_ID } from '../data/questions.ts';
 import { HEARTS_PER_SESSION } from '../data/modules.ts';
-import { formatClock, shuffle, xpForQuestion } from '../lib/session.ts';
+import { formatClock, shuffle } from '../lib/session.ts';
 import { useProgress } from '../store/useProgress.ts';
 import { OptionList, QuestionBody } from '../components/QuestionCard.tsx';
 import { Inline } from '../components/RichText.tsx';
@@ -22,7 +22,6 @@ export interface QuizProps {
    */
   mode: QuizMode;
   nodeKey?: string;
-  bonusXp?: number;
   secondsPerQuestion?: number;
   onExit: () => void;
   onRetry: () => void;
@@ -41,8 +40,8 @@ export interface QuizProps {
 
 type Phase = 'answering' | 'feedback';
 
-export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQuestion, onExit, onRetry, onOpenLecture, maxMistakes, onUnlockExtra, onStartExtra, askSupport }: QuizProps) {
-  const { addXp, recordAnswer, completeNode, touchStreak } = useProgress.getState();
+export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onExit, onRetry, onOpenLecture, maxMistakes, onUnlockExtra, onStartExtra, askSupport }: QuizProps) {
+  const { recordAnswer, completeNode, touchStreak } = useProgress.getState();
 
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -53,16 +52,13 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
-  const [xpEarned, setXpEarned] = useState(0);
-  const [lastXp, setLastXp] = useState(0);
   const [outcome, setOutcome] = useState<null | Outcome>(null);
   // A lesson that was already passed stays passed; Practice 1 only gates the first pass.
   const [wasCompleted] = useState(() => !!(nodeKey && useProgress.getState().completedNodes[nodeKey]));
   const [timeLeft, setTimeLeft] = useState(secondsPerQuestion ?? 0);
   const [showSteps, setShowSteps] = useState(false);
-  // Hint: the first step of the solution (or the question's own hint), for half the XP of the question.
+  // Hint: the first step of the solution (or the question's own hint).
   const [hint, setHint] = useState(false);
-  const [lastHint, setLastHint] = useState(false);
   // The lecture section that teaches this question, opened over the session so that nothing is lost.
   const [sectionOpen, setSectionOpen] = useState(false);
 
@@ -80,11 +76,6 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
     const correct = !timeout && selected === q.correctOptionId;
     recordAnswer(q.id, correct, mode === 'mistakes', q.seed);
     if (correct) {
-      const full = mode === 'mistakes' ? 5 : xpForQuestion(q);
-      const xp = hint ? Math.ceil(full / 2) : full;
-      addXp(xp);
-      setLastXp(xp);
-      setXpEarned((v) => v + xp);
       setCorrectCount((v) => v + 1);
       setCombo(combo + 1);
       setBestCombo((b) => Math.max(b, combo + 1));
@@ -93,7 +84,6 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
       if (mode === 'lesson') setHearts((h) => h - 1);
     }
     setLastCorrect(correct);
-    setLastHint(hint);
     setTimedOut(timeout);
     setShowSteps(!correct);
     setPhase('feedback');
@@ -107,8 +97,6 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
     if (result === 'passed' && tooMany && !wasCompleted) return setOutcome('extra');
     if (result === 'passed' && nodeKey) {
       completeNode(nodeKey, correctCount, questions.length);
-      addXp(bonusXp);
-      setXpEarned((v) => v + bonusXp);
     }
     setOutcome(result);
   };
@@ -165,7 +153,6 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
         correct={correctCount}
         total={questions.length}
         answered={idx + 1}
-        xp={xpEarned}
         bestCombo={bestCombo}
         onExit={onExit}
         onRetry={onRetry}
@@ -271,8 +258,8 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
                 className="!px-4"
                 disabled={hint}
                 onClick={() => setHint(true)}
-                aria-label="Hint: show the first step of the solution, for half the XP"
-                title="Hint (H): the first step of the solution, for half the XP"
+                aria-label="Hint: show the first step of the solution"
+                title="Hint (H): the first step of the solution"
               >
                 <Lightbulb size={19} /> <span className="hidden sm:inline">Hint</span>
               </Button>
@@ -300,11 +287,6 @@ export function Quiz({ title, questions, mode, nodeKey, bonusXp = 0, secondsPerQ
               <div className={`flex items-center gap-2.5 text-xl font-extrabold ${lastCorrect ? 'text-primary' : 'text-danger'}`}>
                 {lastCorrect ? <CheckCircle2 size={28} /> : <XCircle size={28} />}
                 <span>{lastCorrect ? (combo >= 3 ? `Correct — ${combo} in a row!` : 'Correct!') : timedOut ? 'Time is up' : 'Not quite'}</span>
-                {lastCorrect && (
-                  <span className="ml-auto flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-sm">
-                    <Zap size={15} fill="currentColor" /> +{lastXp} XP{lastHint ? ' · hint' : ''}
-                  </span>
-                )}
               </div>
 
               {!lastCorrect && (
@@ -436,7 +418,6 @@ function ResultScreen(p: {
   correct: number;
   total: number;
   answered: number;
-  xp: number;
   bestCombo: number;
   onExit: () => void;
   onRetry: () => void;
@@ -492,9 +473,8 @@ function ResultScreen(p: {
               : 'Three mistakes end a session. The missed questions are waiting in Mistakes — study the breakdowns, then try again.'}
         </p>
       </div>
-      <div className="grid w-full grid-cols-3 gap-3">
+      <div className="grid w-full grid-cols-2 gap-3">
         <Stat label="Correct" value={`${p.correct}/${finished ? p.total : p.answered}`} tone="text-primary" />
-        <Stat label="XP earned" value={`+${p.xp}`} tone="text-warn" />
         <Stat label="Best streak" value={String(p.bestCombo)} tone="text-accent" />
       </div>
       <div className="flex w-full flex-col gap-3">

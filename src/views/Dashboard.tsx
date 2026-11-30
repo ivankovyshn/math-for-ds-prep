@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Dumbbell, Flame, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target, Zap } from 'lucide-react';
+import { BookOpen, Check, Crown, Dumbbell, Flame, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target } from 'lucide-react';
 import type { Lesson, ModuleId } from '../types.ts';
 import { TEST_QUESTIONS, MODULES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
 import { LESSONS, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
 import { currentStreak, useProgress, type ProgressData } from '../store/useProgress.ts';
 import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
-import { IconButton, ProgressBar } from '../components/ui.tsx';
+import { IconButton } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
 import { SupportLink } from '../components/Support.tsx';
 import { TESTER_UNLOCK, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
@@ -21,7 +21,6 @@ interface Props {
 }
 
 export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStartTest, onStartMistakes, onStartReview }: Props) {
-  const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => currentStreak(s));
   const theme = useProgress((s) => s.theme);
   const toggleTheme = useProgress((s) => s.toggleTheme);
@@ -32,7 +31,6 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const mistakeIds = Object.keys(mistakes).filter((id) => QUESTION_BY_ID[id]);
-  const level = Math.floor(xp / 100) + 1;
   const passedLessons = LESSONS.filter((l) => completed[lessonKey(l.id)]).length;
 
   return (
@@ -42,13 +40,10 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-2xl font-black text-white">∑</div>
         <div className="mr-auto min-w-0 leading-tight">
           <div className="text-[15px] font-extrabold leading-[1.15] sm:text-lg">Math Foundations <span className="whitespace-nowrap">of Data Science</span></div>
-          <div className="hidden text-[11px] font-bold uppercase tracking-wider text-muted sm:block">Lectures + practice · Level {level}</div>
+          <div className="hidden text-[11px] font-bold uppercase tracking-wider text-muted sm:block">Lectures + practice</div>
         </div>
         <span className={`flex items-center gap-1 rounded-xl px-2.5 py-2 font-extrabold tabular-nums ${streak > 0 ? 'text-warn' : 'text-muted'}`} title="Daily streak">
           <Flame size={20} fill={streak > 0 ? 'currentColor' : 'none'} /> {streak}
-        </span>
-        <span className="flex items-center gap-1 rounded-xl px-2.5 py-2 font-extrabold tabular-nums text-accent" title="Experience points">
-          <Zap size={20} fill="currentColor" /> {xp}
         </span>
         <IconButton label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
           {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
@@ -58,17 +53,8 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
         </IconButton>
       </header>
 
-      {/* Level progress */}
-      <div className="mb-5 mt-1">
-        <div className="mb-1 flex justify-between text-xs font-bold text-muted">
-          <span>Level {level}</span>
-          <span>{xp % 100} / 100 XP</span>
-        </div>
-        <ProgressBar value={(xp % 100) / 100} tone="accent" className="h-3" />
-      </div>
-
       {/* Quick actions */}
-      <div className="mb-8 grid grid-cols-2 gap-3">
+      <div className="mb-8 mt-2 grid grid-cols-2 gap-3">
         <ActionCard
           onClick={onStartMistakes}
           disabled={mistakeIds.length === 0}

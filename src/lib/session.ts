@@ -75,8 +75,6 @@ export function buildMistakes(mistakes: Record<string, MistakeEntry>, limit = 7)
     .map(([id, m]) => variantOf(QUESTION_BY_ID[id], m.correctStreak === 0 ? m.seed : undefined));
 }
 
-export const xpForQuestion = (q: Question) => 8 + 2 * q.difficulty;
-
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

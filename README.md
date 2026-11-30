@@ -22,12 +22,12 @@ Runs entirely in the browser. No account, no server, no API keys.
   section at a time, with definition / key-fact / trap boxes, step-by-step worked examples and 2–3 quick checks:
   multiple-choice questions with an instant explanation and no hearts. Answering a section's quick checks
   opens the next section; reading to the end unlocks the practice.
-- **Practice 1** — 6 questions per lesson, easiest first, 3 hearts, streak counter, XP. At most one mistake
+- **Practice 1** — 6 questions per lesson, easiest first, 3 hearts, streak counter. At most one mistake
   passes the lesson.
 - **Extra practice (Practice 2)** — opens when Practice 1 ends with two or more mistakes (or out of hearts):
   6 new, gentler questions on the same ideas and traps. Passing it also passes the lesson.
-- **Hint** — before answering, `H` or the Hint button shows the first step of the solution for half the XP
-  of the question, with a link that opens the lecture section teaching it on top of the session.
+- **Hint** — before answering, `H` or the Hint button shows the first step of the solution, with a link that
+  opens the lecture section teaching it on top of the session.
 - **Go deeper** — lectures on the hardest topics end with one or two free outside resources (3Blue1Brown,
   MIT OpenCourseWare, Paul's Online Math Notes, StatLect and others) for when one short lecture is not enough.
 - **Feedback drawer** — after every answer: the step-by-step first-principles breakdown and, if you were wrong,

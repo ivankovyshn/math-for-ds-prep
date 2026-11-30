@@ -39,7 +39,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   };
 
   const reset = () => {
-    if (window.confirm('Delete all progress (XP, streak, completed lessons, mistakes)? This cannot be undone.')) {
+    if (window.confirm('Delete all progress (streak, completed lessons, mistakes)? This cannot be undone.')) {
       useProgress.getState().reset();
       useTesterUnlocks.getState().relockAll(); // TESTER
       setMessage('Progress reset.');
