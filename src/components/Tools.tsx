@@ -245,14 +245,14 @@ const digit = (d: string): CalcKey => ({ label: d, k: d, kind: 'digit' });
 
 /**
  * Every key is on screen at once (no scrolling row): two short rows of functions above a 5 × 5 keypad.
- * Rare inverses (sin⁻¹, cos⁻¹, tan⁻¹, 10ˣ) sit behind the inv key; anything else can be typed.
+ * Rarer keys (sin⁻¹, cos⁻¹, tan⁻¹, the degree sign, 10ˣ) sit behind the inv key; anything else can be typed.
  */
 const FN_ROWS: CalcKey[] = [
   { label: 'inv', k: 'inv', kind: 'fn', aria: 'Inverse functions' },
   fn('sin', 'sin(', { label: 'sin⁻¹', k: 'asin(' }),
   fn('cos', 'cos(', { label: 'cos⁻¹', k: 'acos(' }),
   fn('tan', 'tan(', { label: 'tan⁻¹', k: 'atan(' }),
-  fn('π', 'π', undefined, 'pi'),
+  fn('π', 'π', { label: '°', k: '°' }, 'pi'),
   fn('eˣ', 'exp(', undefined, 'e to the power'),
   fn('ln', 'ln('),
   fn('log', 'log(', { label: '10ˣ', k: '10^' }, 'log base 10'),
@@ -403,7 +403,7 @@ function Calculator({ compact }: { compact: boolean }) {
         </>
       ) : (
         <p className="font-sans text-xs leading-relaxed text-muted">
-          Type an expression such as <span className="font-mono">sqrt(0.25/100)</span> or <span className="font-mono">C(5,2)·0.5^5</span>. Enter or = saves it here; tap a result to reuse it. Angles are in radians.
+          Type an expression such as <span className="font-mono">sqrt(0.25/100)</span> or <span className="font-mono">C(5,2)·0.5^5</span>. Enter or = saves it here; tap a result to reuse it. Angles are in radians; for degrees add ° (inv, then π): <span className="font-mono">cos(30°)</span>.
         </p>
       )}
     </div>

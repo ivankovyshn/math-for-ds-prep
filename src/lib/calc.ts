@@ -1,9 +1,9 @@
 /**
  * A small, safe expression calculator for the scratch tools (no `eval`).
  *
- * Supports + − × ÷, ^ or ** (right-associative), parentheses, unary minus, postfix !,
+ * Supports + − × ÷, ^ or ** (right-associative), parentheses, unary minus, postfix ! and ° (degrees),
  * implicit multiplication (2π, 3(4 + 1), 2sqrt(2)), the constants π / pi, e and ans,
- * and the functions below. Angles are in radians.
+ * and the functions below. Angles are in radians unless marked with °: cos(30°) = cos(π/6).
  */
 
 export class CalcError extends Error {}
@@ -31,6 +31,13 @@ const factorial = (n: number) => {
   return p;
 };
 
+/** Trigonometry at exact angles: cos(90°) is 0, not 6e-17, and tan(90°) is undefined, not 1.6e16. */
+const snap = (x: number) => (Math.abs(x) < 1e-12 ? 0 : x);
+const tan = (x: number) => {
+  if (Math.abs(Math.cos(x)) < 1e-12) throw new CalcError('tan is undefined at this angle');
+  return snap(Math.tan(x));
+};
+
 /** name -> [function, min arity, max arity] */
 const FUNCS: Record<string, [(...a: number[]) => number, number, number]> = {
   sqrt: [Math.sqrt, 1, 1],
@@ -40,9 +47,9 @@ const FUNCS: Record<string, [(...a: number[]) => number, number, number]> = {
   log2: [Math.log2, 1, 1],
   log10: [Math.log10, 1, 1],
   exp: [Math.exp, 1, 1],
-  sin: [Math.sin, 1, 1],
-  cos: [Math.cos, 1, 1],
-  tan: [Math.tan, 1, 1],
+  sin: [(x) => snap(Math.sin(x)), 1, 1],
+  cos: [(x) => snap(Math.cos(x)), 1, 1],
+  tan: [tan, 1, 1],
   asin: [Math.asin, 1, 1],
   acos: [Math.acos, 1, 1],
   atan: [Math.atan, 1, 1],
@@ -69,7 +76,8 @@ function tokenize(src: string): Token[] {
     .replace(/[×·∙]/g, '*')
     .replace(/[÷:]/g, '/')
     .replace(/[−–]/g, '-')
-    .replace(/π/g, ' pi ');
+    .replace(/π/g, ' pi ')
+    .replace(/º/g, '°'); // the ordinal sign, which some keyboards give for the degree sign
   const out: Token[] = [];
   let i = 0;
   while (i < s.length) {
@@ -94,7 +102,7 @@ function tokenize(src: string): Token[] {
       i += name.length;
       continue;
     }
-    if ('+-*/^()!,√'.includes(rest[0])) {
+    if ('+-*/^()!,√°'.includes(rest[0])) {
       out.push({ t: 'op', v: rest[0] });
       i++;
       continue;
@@ -158,9 +166,8 @@ export function evaluate(src: string, ans = 0): number {
   }
   function postfix(): number {
     let v = primary();
-    while (isOp('!')) {
-      i++;
-      v = factorial(v);
+    while (isOp('!') || isOp('°')) {
+      v = tokens[i++].v === '!' ? factorial(v) : (v * Math.PI) / 180;
     }
     return v;
   }
