@@ -48,7 +48,7 @@ Runs entirely in the browser. No account, no server, no API keys.
   whole day ends the streak (`src/lib/streak.ts`, `src/components/Streak.tsx`).
 - **Calculator and scratchpad** — in lectures and every kind of practice (`C` / `N` or the header buttons, `Esc`
   closes). The calculator takes typed expressions (`sqrt(0.25/100)`, `C(5,2)*0.5^5`, `2π`, `5!`, `ans`) with a
-  keypad and history; the scratchpad gives every question its own grid sheet (pen, eraser, undo, earlier sheets
+  keypad that fits on screen without scrolling (two rows of functions above a 5 × 5 pad; `inv` gives sin⁻¹, cos⁻¹, tan⁻¹ and 10ˣ) and a history; the scratchpad gives every question its own grid sheet (pen, eraser, undo, earlier sheets
   of the session). On a wide screen they dock on the right; on phones they open as a bottom sheet with two heights.
 - **Run Python in the lecture** — every Python example in the Programming lectures has Run and Edit buttons:
   change a number, run it again (`Ctrl`/`⌘` + `Enter`), Reset restores the original. Python runs in the browser
