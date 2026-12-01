@@ -131,6 +131,7 @@ export default function App() {
           onExit={home}
           onRetry={() => startTest(view.moduleId)}
           askSupport
+          terms={false}
         />
       );
 

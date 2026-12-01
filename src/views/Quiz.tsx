@@ -13,6 +13,7 @@ import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
 import { LectureBlockView } from './Lecture.tsx';
 import { SupportLink } from '../components/Support.tsx';
 import { StreakCelebration } from '../components/Streak.tsx';
+import { GlossaryScope } from '../components/Glossary.tsx';
 
 export interface QuizProps {
   title: string;
@@ -37,11 +38,13 @@ export interface QuizProps {
   onStartExtra?: () => void;
   /** Module tests: a passed test ends with a quiet link to support the project. */
   askSupport?: boolean;
+  /** Tap-to-define terms in the text; off in module tests, which check what the learner remembers. */
+  terms?: boolean;
 }
 
 type Phase = 'answering' | 'feedback';
 
-export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onExit, onRetry, onOpenLecture, maxMistakes, onUnlockExtra, onStartExtra, askSupport }: QuizProps) {
+export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onExit, onRetry, onOpenLecture, maxMistakes, onUnlockExtra, onStartExtra, askSupport, terms = true }: QuizProps) {
   const { recordAnswer, completeNode, touchStreak } = useProgress.getState();
 
   const [idx, setIdx] = useState(0);
@@ -214,7 +217,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
             </span>
           )}
         </div>
-        <>
+        <GlossaryScope enabled={terms} moduleId={q.moduleId} lessonId={q.lessonId}>
           <motion.div
             key={q.id}
             initial={{ opacity: 0, x: 40 }}
@@ -247,7 +250,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
               </motion.section>
             )}
           </motion.div>
-        </>
+        </GlossaryScope>
       </main>
 
       {/* Check bar */}
@@ -288,52 +291,55 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
             role="status"
             aria-live="polite"
           >
-            <div className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto px-4 pt-4">
-              <div className={`flex items-center gap-2.5 text-xl font-extrabold ${lastCorrect ? 'text-primary' : 'text-danger'}`}>
-                {lastCorrect ? <CheckCircle2 size={28} /> : <XCircle size={28} />}
-                <span>{lastCorrect ? (combo >= 3 ? `Correct — ${combo} in a row!` : 'Correct!') : timedOut ? 'Time is up' : 'Not quite'}</span>
-              </div>
-
-              {!lastCorrect && (
-                <div className="rounded-2xl border-2 border-line bg-bg px-4 py-3">
-                  <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-primary">Correct answer</div>
-                  <div className="text-[17px]"><Inline text={correctOption.label} /></div>
+            {/* The feedback is a screen of its own: its terms are underlined even if the question showed them. */}
+            <GlossaryScope enabled={terms} moduleId={q.moduleId} lessonId={q.lessonId}>
+              <div className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto px-4 pt-4">
+                <div className={`flex items-center gap-2.5 text-xl font-extrabold ${lastCorrect ? 'text-primary' : 'text-danger'}`}>
+                  {lastCorrect ? <CheckCircle2 size={28} /> : <XCircle size={28} />}
+                  <span>{lastCorrect ? (combo >= 3 ? `Correct — ${combo} in a row!` : 'Correct!') : timedOut ? 'Time is up' : 'Not quite'}</span>
                 </div>
-              )}
 
-              {!lastCorrect && pickedOption?.trapExplanation && (
-                <section className="rounded-2xl bg-danger-soft px-4 py-3">
-                  <h3 className="mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-danger">
-                    <Target size={15} className="shrink-0" /> Distractor analysis · why your choice is a trap
-                  </h3>
-                  <p className="leading-relaxed"><Inline text={pickedOption.trapExplanation} /></p>
-                </section>
-              )}
-
-              <section className="rounded-2xl border-2 border-line">
-                <button
-                  type="button"
-                  onClick={() => setShowSteps((v) => !v)}
-                  aria-expanded={showSteps}
-                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wider text-accent"
-                >
-                  <Lightbulb size={16} className="shrink-0" /> Why this works · first-principles breakdown
-                  <ChevronDown size={18} className={`ml-auto transition-transform ${showSteps ? 'rotate-180' : ''}`} />
-                </button>
-                {showSteps && (
-                  <ol className="space-y-2.5 px-4 pb-4">
-                    {q.stepByStepSolution.map((step, i) => (
-                      <li key={i} className="flex gap-3 leading-relaxed">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-extrabold text-accent">{i + 1}</span>
-                        <span className="min-w-0"><Inline text={step} /></span>
-                      </li>
-                    ))}
-                  </ol>
+                {!lastCorrect && (
+                  <div className="rounded-2xl border-2 border-line bg-bg px-4 py-3">
+                    <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-primary">Correct answer</div>
+                    <div className="text-[17px]"><Inline text={correctOption.label} /></div>
+                  </div>
                 )}
-              </section>
 
-              <div className="pb-1 text-xs font-bold text-muted">Key concept: {q.keyConceptTag}</div>
-            </div>
+                {!lastCorrect && pickedOption?.trapExplanation && (
+                  <section className="rounded-2xl bg-danger-soft px-4 py-3">
+                    <h3 className="mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-danger">
+                      <Target size={15} className="shrink-0" /> Distractor analysis · why your choice is a trap
+                    </h3>
+                    <p className="leading-relaxed"><Inline text={pickedOption.trapExplanation} /></p>
+                  </section>
+                )}
+
+                <section className="rounded-2xl border-2 border-line">
+                  <button
+                    type="button"
+                    onClick={() => setShowSteps((v) => !v)}
+                    aria-expanded={showSteps}
+                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wider text-accent"
+                  >
+                    <Lightbulb size={16} className="shrink-0" /> Why this works · first-principles breakdown
+                    <ChevronDown size={18} className={`ml-auto transition-transform ${showSteps ? 'rotate-180' : ''}`} />
+                  </button>
+                  {showSteps && (
+                    <ol className="space-y-2.5 px-4 pb-4">
+                      {q.stepByStepSolution.map((step, i) => (
+                        <li key={i} className="flex gap-3 leading-relaxed">
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-extrabold text-accent">{i + 1}</span>
+                          <span className="min-w-0"><Inline text={step} /></span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
+
+                <div className="pb-1 text-xs font-bold text-muted">Key concept: {q.keyConceptTag}</div>
+              </div>
+            </GlossaryScope>
 
             <div className="mx-auto w-full max-w-2xl px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <Button full tone={lastCorrect ? 'primary' : 'danger'} onClick={next}>
@@ -347,7 +353,11 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
       <ToolsPanel pageKey={`${idx}-${q.id}`} pageLabel={`Question ${idx + 1}`} pin={q.promptText} suspended={phase === 'feedback' || sectionOpen} />
 
       <AnimatePresence>
-        {sectionOpen && taught && <SectionSheet section={taught} lessonTitle={LESSON_BY_ID[q.lessonId].title} onClose={() => setSectionOpen(false)} />}
+        {sectionOpen && taught && (
+          <GlossaryScope key="section" enabled={terms} moduleId={q.moduleId} lessonId={q.lessonId}>
+            <SectionSheet section={taught} lessonTitle={LESSON_BY_ID[q.lessonId].title} onClose={() => setSectionOpen(false)} />
+          </GlossaryScope>
+        )}
       </AnimatePresence>
     </div>
   );

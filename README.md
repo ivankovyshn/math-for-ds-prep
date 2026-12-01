@@ -32,6 +32,11 @@ Runs entirely in the browser. No account, no server, no API keys.
   MIT OpenCourseWare, Paul's Online Math Notes, StatLect and others) for when one short lecture is not enough.
 - **Feedback drawer** — after every answer: the step-by-step first-principles breakdown and, if you were wrong,
   an explanation of why the option you picked is a trap.
+- **Tap a term** — in lectures, practice, Mistakes and Review, terms such as *prime number*, *eigenvalue* or
+  *p-value* have a dashed underline; tapping one opens a short definition with an example and the lesson that
+  explains it. Only the first time a term appears on a screen is underlined, a lesson leaves plain the terms it
+  teaches itself, and answer options and module tests have no definitions. The glossary is in
+  `src/data/glossary.ts`; terms are found in the text automatically, so lessons need no mark-up.
 - **Module Test** — 8 mixed questions from the whole module, unlocked after every lesson is passed.
 - **Unlock (temporary, for testing)** — every locked lesson and module test has an Unlock button that opens it,
   with its practice and extra practice, without passing what comes before it. Settings → Testing locks them
@@ -184,7 +189,9 @@ Rules of the format:
 
 - Write maths between dollar signs: `$x^2$`. It is rendered with KaTeX. Use the `r` tag (`String.raw`)
   so that backslashes do not need escaping. Never write `${` — it starts a template substitution.
-- `<i>word</i>` emphasises a word (it may contain maths).
+- `<i>word</i>` emphasises a word in bold (it may contain maths).
+- A new term that learners may not know belongs in `src/data/glossary.ts`, with the lesson that teaches it in
+  `taught`. A word that means something else in another module gets its form under `formsIn` for its own module.
 - `value` is the option as a number or a list of numbers (a vector, or a matrix read row by row). The app does
   not show it; it exists so that the checker can confirm the key.
 - Every lesson needs at least 5 Practice 1 questions with at least one of each difficulty, at least 5 Extra

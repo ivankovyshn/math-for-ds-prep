@@ -14,6 +14,7 @@ import { shuffle } from '../lib/session.ts';
 import { Inline, RichText, Tex } from '../components/RichText.tsx';
 import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
 import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
+import { GlossaryScope } from '../components/Glossary.tsx';
 
 interface Props {
   lesson: Lesson;
@@ -101,30 +102,33 @@ export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture
             ))}
           </div>
         )}
-        <AnimatePresence mode="wait">
-          <motion.article
-            key={idx}
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
-            transition={{ duration: 0.16 }}
-            className="space-y-5"
-          >
-            <h2 className="text-2xl font-extrabold leading-tight text-accent">{section.title}</h2>
-            {section.blocks.map((b, i) => (
-              <LectureBlockView key={i} block={b} picked={b.kind === 'quiz' ? picks[b.id] : undefined} onPick={(id, option) => setPicks((p) => ({ ...p, [id]: option }))} />
-            ))}
-            {last && lesson.deeper && <DeeperLinks links={lesson.deeper} />}
-            {last && (
-              <div className="rounded-2xl border-2 border-primary bg-primary-soft px-4 py-3 text-[15px]">
-                <div className="flex items-center gap-2 font-extrabold text-primary">
-                  <Sparkles size={18} /> Lecture complete
+        {/* One section is one screen: a term is underlined where it first appears in it. */}
+        <GlossaryScope moduleId={lesson.moduleId} lessonId={lesson.id}>
+          <AnimatePresence mode="wait">
+            <motion.article
+              key={idx}
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.16 }}
+              className="space-y-5"
+            >
+              <h2 className="text-2xl font-extrabold leading-tight text-accent">{section.title}</h2>
+              {section.blocks.map((b, i) => (
+                <LectureBlockView key={i} block={b} picked={b.kind === 'quiz' ? picks[b.id] : undefined} onPick={(id, option) => setPicks((p) => ({ ...p, [id]: option }))} />
+              ))}
+              {last && lesson.deeper && <DeeperLinks links={lesson.deeper} />}
+              {last && (
+                <div className="rounded-2xl border-2 border-primary bg-primary-soft px-4 py-3 text-[15px]">
+                  <div className="flex items-center gap-2 font-extrabold text-primary">
+                    <Sparkles size={18} /> Lecture complete
+                  </div>
+                  <p className="mt-1">Practice is unlocked: {lesson.questions.length} questions, 3 hearts. You can come back to this lecture at any time.</p>
                 </div>
-                <p className="mt-1">Practice is unlocked: {lesson.questions.length} questions, 3 hearts. You can come back to this lecture at any time.</p>
-              </div>
-            )}
-          </motion.article>
-        </AnimatePresence>
+              )}
+            </motion.article>
+          </AnimatePresence>
+        </GlossaryScope>
       </main>
 
       <div data-tools-bar className="tools-shift-fixed fixed inset-x-0 bottom-0 border-t-2 border-line bg-bg">

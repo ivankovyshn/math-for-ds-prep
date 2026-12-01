@@ -1,5 +1,6 @@
 import { Fragment, memo, useMemo } from 'react';
 import katex from 'katex';
+import { TermText } from './Glossary.tsx';
 
 const render = (tex: string, displayMode: boolean) =>
   katex.renderToString(tex, { displayMode, throwOnError: false, strict: false });
@@ -14,10 +15,10 @@ export const Tex = memo(function Tex({ tex, block = false }: { tex: string; bloc
   );
 });
 
-/** Text in which $...$ is rendered as maths. */
+/** Text in which $...$ is rendered as maths. Glossary terms in the rest become tappable inside a GlossaryScope. */
 function Maths({ text }: { text: string }) {
   const parts = text.split('$');
-  return <>{parts.map((p, i) => (i % 2 ? <Tex key={i} tex={p} /> : <Fragment key={i}>{p}</Fragment>))}</>;
+  return <>{parts.map((p, i) => (i % 2 ? <Tex key={i} tex={p} /> : <Fragment key={i}><TermText text={p} /></Fragment>))}</>;
 }
 
 /** Text with <c>inline code</c> pieces; everything else may contain $...$ maths. */
@@ -43,7 +44,7 @@ export const Inline = memo(function Inline({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         i % 2 ? (
-          <em key={i} className="font-semibold not-italic underline decoration-dotted underline-offset-4">
+          <em key={i} className="font-bold not-italic">
             <CodeAndMaths text={p} />
           </em>
         ) : (

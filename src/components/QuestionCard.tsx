@@ -4,6 +4,7 @@ import type { Question, QuestionOption } from '../types.ts';
 import { Diagram } from './Diagram.tsx';
 import { Pseudocode } from './Pseudocode.tsx';
 import { Inline, RichText, Tex } from './RichText.tsx';
+import { NoTerms } from './Glossary.tsx';
 
 /** The problem statement: text, optional formula, diagram and pseudocode. */
 export function QuestionBody({ question }: { question: Question }) {
@@ -68,7 +69,10 @@ export function OptionList({ options, selectedId, onSelect, revealCorrectId, dis
               {isCorrect ? <Check size={18} strokeWidth={3} /> : isWrongPick ? <X size={18} strokeWidth={3} /> : i + 1}
             </span>
             <span className="min-w-0 flex-1 py-0.5">
-              <Inline text={o.label} />
+              {/* A tap on an option picks it, so its words never open a definition. */}
+              <NoTerms>
+                <Inline text={o.label} />
+              </NoTerms>
             </span>
           </motion.button>
         );

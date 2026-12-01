@@ -126,6 +126,27 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* Glossary terms (components/Glossary.tsx): a dashed underline that opens a short definition. */
+.term {
+  cursor: pointer;
+  border-radius: 0.3em;
+  text-decoration: underline dashed color-mix(in srgb, var(--c-accent) 75%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.15s;
+}
+.term:hover,
+.term[aria-expanded='true'] {
+  background: var(--c-accent-soft);
+}
+.term[data-repeat] {
+  cursor: inherit;
+  text-decoration: none;
+  background: none;
+}
+
 /* Calculator and scratchpad (components/Tools.tsx): the page makes room for them. */
 :root {
   --tools-w: 360px;
