@@ -41,7 +41,8 @@ Runs entirely in the browser. No account, no server, no API keys.
   2–3 goals on the right that tick themselves off once met (no hearts, nothing locked). Narrow screens get a figure
   of their own shape. Each sandbox is its own chunk (`src/sandboxes/`, shared parts in `kit.tsx`); a lecture uses
   one with `{ kind: 'sandbox', type, preset, caption }`, and the type and preset are checked by TypeScript. So far:
-  the matrix as a map of the plane (la-03, la-04, la-07).
+  the matrix as a map of the plane (la-03, la-04, la-07); gradient descent on a narrow bowl with the learning rate
+  and momentum (op-02, op-03).
 - **Go deeper** — lectures on the hardest topics end with one or two free outside resources (3Blue1Brown,
   MIT OpenCourseWare, Paul's Online Math Notes, StatLect and others) for when one short lecture is not enough.
 - **Feedback drawer** — after every answer: the step-by-step first-principles breakdown and, if you were wrong,

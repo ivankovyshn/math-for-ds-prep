@@ -76,7 +76,7 @@ Because of the noise, SGD with a fixed learning rate does not settle exactly at 
           kind: 'text',
           text: r`Gradients that keep the same sign (along the valley) accumulate; those that flip sign (across it) cancel. With a constant gradient $g$ the velocity grows to $g(1 + \beta + \beta^2 + \dots) = \frac{g}{1 - \beta}$, so the effective step is $\frac{\eta}{1 - \beta}$: ten times larger for the common choice $\beta = 0.9$.`,
         },
-        { kind: 'diagram', type: 'momentum', caption: r`On a long, narrow valley plain gradient descent (red) bounces between the walls; momentum (green) damps the zigzag and builds up speed along the valley.` },
+        { kind: 'sandbox', type: 'gradientDescent', preset: 'momentum', caption: r`The same narrow bowl with a small $\eta = 0.02$: plain descent crawls along the valley, momentum builds up speed, and too much of it overshoots.` },
         {
           kind: 'example',
           title: 'Two momentum steps',

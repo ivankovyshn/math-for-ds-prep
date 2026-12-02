@@ -3,11 +3,14 @@ import type { SandboxBlock } from '../types.ts';
 
 /** Each sandbox is its own chunk, fetched when a lecture first shows it. */
 const LinearMap = lazy(() => import('./LinearMap.tsx'));
+const GradientDescent = lazy(() => import('./GradientDescent.tsx'));
 
 function Body({ block }: { block: SandboxBlock }) {
   switch (block.type) {
     case 'linearMap':
       return <LinearMap preset={block.preset} />;
+    case 'gradientDescent':
+      return <GradientDescent preset={block.preset} />;
     default:
       return null;
   }

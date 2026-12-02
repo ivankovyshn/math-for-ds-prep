@@ -65,7 +65,7 @@ export default defineLesson({
 
 • $\eta > \frac2a$: $|1 - \eta a| > 1$, every step overshoots further: divergence.`,
         },
-        { kind: 'diagram', type: 'stepSizes', caption: r`Three learning rates on the same parabola: too small crawls, a good one converges quickly, too large bounces outwards.` },
+        { kind: 'sandbox', type: 'gradientDescent', preset: 'rate', caption: r`$f(x, y) = x^2 + 8y^2$ is a long, narrow bowl: $a = 2$ along $x$ but $a = 16$ across. So $\eta$ above $\frac{1}{16}$ already jumps across the steep walls, and above $\frac{2}{16}$ it diverges.` },
         {
           kind: 'quiz',
           id: 'op-02-q2',
