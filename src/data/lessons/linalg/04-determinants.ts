@@ -20,7 +20,7 @@ export default defineLesson({
           kind: 'text',
           text: r`A $2\times 2$ matrix sends the unit square to a parallelogram spanned by its two columns. The <i>determinant</i> is the factor by which areas change — with a sign that records whether the picture was flipped.`,
         },
-        { kind: 'diagram', type: 'detArea', caption: r`$A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$ turns the unit square (area 1) into a parallelogram of area $3\cdot 2 - 1\cdot 1 = 5$.` },
+        { kind: 'sandbox', type: 'linearMap', preset: 'det', caption: r`It starts at $A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}$, which turns the unit square (area 1) into a parallelogram of area $3\cdot 2 - 1\cdot 1 = 5$.` },
         { kind: 'formula', tex: r`\det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc` },
         {
           kind: 'text',

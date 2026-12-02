@@ -31,7 +31,7 @@ $A\mathbf{v} = \lambda\mathbf{v}$ for some number $\lambda$.
 
 The number $\lambda$ is the corresponding <i>eigenvalue</i>: the stretching factor along that direction.`,
         },
-        { kind: 'diagram', type: 'eigen', caption: r`For $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$: $\mathbf{v} = (1, 1)$ stays on its line and is tripled ($\lambda = 3$). $\mathbf{w} = (1, 0)$ is knocked off its line, so it is not an eigenvector.` },
+        { kind: 'sandbox', type: 'linearMap', preset: 'eigen', caption: r`It starts at $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$: the line through $(1, 1)$ stays put and is stretched by $\lambda = 3$, the line through $(1, -1)$ keeps $\lambda = 1$. Every other direction is turned.` },
         {
           kind: 'text',
           text: r`Any non-zero multiple of an eigenvector is again an eigenvector with the same $\lambda$ — it is really a <i>direction</i> that matters. The zero vector is excluded because $A\mathbf{0} = \lambda\mathbf{0}$ for every $\lambda$.`,

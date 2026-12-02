@@ -41,6 +41,7 @@
   --c-danger-soft: rgba(255, 90, 100, 0.14);
   --c-warn: #ffc234;
   --c-warn-deep: #d39a12;
+  --c-violet: #b892ff;
   --c-code-kw: #ff8ad1;
   --c-code-num: #ffc234;
   --c-code-op: #7fd4ff;
@@ -65,6 +66,7 @@
   --c-danger-soft: rgba(229, 57, 74, 0.1);
   --c-warn: #e6a100;
   --c-warn-deep: #b37d00;
+  --c-violet: #7a4dff;
   --c-code-kw: #c2278f;
   --c-code-num: #b06d00;
   --c-code-op: #1269b3;

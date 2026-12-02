@@ -2774,7 +2774,7 @@ for (const l of LESSONS) {
     if (!s.blocks.length) fail(l.id, `section "${s.title}" is empty`);
     if (s.title.includes('$')) fail(l.id, `section "${s.title}": titles are plain text, no $…$`);
     for (const b of s.blocks) {
-      const texts = { text: [b.text], formula: [b.caption ?? ''], box: [b.text], example: [b.prompt, ...(b.steps ?? [])], diagram: [b.caption ?? ''], code: [b.caption ?? ''], quiz: [b.prompt, b.explanation, ...(b.options ?? []).flatMap((o) => [o.label, o.trapExplanation ?? ''])] }[b.kind];
+      const texts = { text: [b.text], formula: [b.caption ?? ''], box: [b.text], example: [b.prompt, ...(b.steps ?? [])], diagram: [b.caption ?? ''], sandbox: [b.caption ?? ''], code: [b.caption ?? ''], quiz: [b.prompt, b.explanation, ...(b.options ?? []).flatMap((o) => [o.label, o.trapExplanation ?? ''])] }[b.kind];
       if (!texts) { fail(l.id, `unknown block kind "${b.kind}"`); continue; }
       for (const t of texts) {
         dollars(`${l.id} / ${s.title}`, t);

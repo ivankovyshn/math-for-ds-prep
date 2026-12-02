@@ -101,6 +101,7 @@ export type LectureBlock =
   | { kind: 'box'; variant: 'definition' | 'theorem' | 'tip' | 'pitfall'; title: string; text: string }
   | { kind: 'example'; title: string; prompt: string; steps: string[] }
   | { kind: 'diagram'; type: string; caption?: string }
+  | SandboxBlock
   /** A Python code block, optionally with the text it prints. */
   | { kind: 'code'; code: string; output?: string; caption?: string }
   | {
@@ -114,6 +115,16 @@ export type LectureBlock =
       /** Shown after any answer. */
       explanation: string;
     };
+
+/**
+ * An interactive figure in place of a static diagram: the learner drags, slides and picks, and the maths answers at
+ * once (src/sandboxes). `preset` picks the starting state and the goals for the lesson it sits in.
+ */
+export type SandboxBlock =
+  | { kind: 'sandbox'; type: 'linearMap'; preset: 'grid' | 'det' | 'eigen'; caption?: string }
+  | { kind: 'sandbox'; type: 'gradientDescent'; preset: 'rate' | 'momentum'; caption?: string }
+  | { kind: 'sandbox'; type: 'clt'; caption?: string }
+  | { kind: 'sandbox'; type: 'bayesCount'; caption?: string };
 
 export interface LectureSection {
   title: string;

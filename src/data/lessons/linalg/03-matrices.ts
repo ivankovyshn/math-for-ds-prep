@@ -50,7 +50,7 @@ The real power appears when a matrix <i>acts</i> on a vector.`,
           title: 'Columns are images of the basis vectors',
           text: r`$A\mathbf{e}_1$ is the first column of $A$, $A\mathbf{e}_2$ the second, and so on. So to know what a matrix does, look at where it sends $\mathbf{e}_1 = (1, 0)$ and $\mathbf{e}_2 = (0, 1)$ — and to <i>build</i> a matrix for a map, write those images as columns.`,
         },
-        { kind: 'diagram', type: 'gridTransform', caption: r`The matrix with columns $(2, 1)$ and $(-1, 1)$ moves $\mathbf{e}_1$ and $\mathbf{e}_2$ to its columns; the whole grid follows. Grid lines stay straight, parallel and evenly spaced — that is what "linear" means.` },
+        { kind: 'sandbox', type: 'linearMap', preset: 'grid', caption: r`It starts at the matrix with columns $(2, 1)$ and $(-1, 1)$: $\mathbf{e}_1$ and $\mathbf{e}_2$ move to the columns, and the whole grid follows. Grid lines stay straight, parallel and evenly spaced — that is what "linear" means.` },
         {
           kind: 'quiz',
           id: 'la-03-q1',

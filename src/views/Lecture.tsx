@@ -7,6 +7,7 @@ import { PREREQS } from '../data/prereqs.ts';
 import { LESSON_BY_ID } from '../data/questions.ts';
 import { useProgress } from '../store/useProgress.ts';
 import { Diagram } from '../components/Diagram.tsx';
+import { Sandbox } from '../sandboxes/index.tsx';
 import { CodeWithOutput, isPseudo } from '../components/Pseudocode.tsx';
 import { RunnableCode } from '../components/RunnableCode.tsx';
 import { OptionList } from '../components/QuestionCard.tsx';
@@ -243,6 +244,18 @@ export function LectureBlockView({ block, picked, onPick }: { block: LectureBloc
       return (
         <figure>
           <Diagram type={block.type} large />
+          {block.caption && (
+            <figcaption className="mt-2 text-center text-sm text-muted">
+              <Inline text={block.caption} />
+            </figcaption>
+          )}
+        </figure>
+      );
+
+    case 'sandbox':
+      return (
+        <figure>
+          <Sandbox block={block} />
           {block.caption && (
             <figcaption className="mt-2 text-center text-sm text-muted">
               <Inline text={block.caption} />
