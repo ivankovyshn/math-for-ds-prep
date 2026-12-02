@@ -97,6 +97,7 @@ export default defineLesson({
           correctOptionId: 'a',
           explanation: r`Sensitivity is the chance of a positive test <i>for a sick person</i>: $P(+ \mid D) = 0.9$.`,
         },
+        { kind: 'sandbox', type: 'bayesCount', caption: r`The same test on 1,000 people, one square each. Red squares are sick people who test positive, yellow ones healthy people who do. For a rare disease the yellow group wins.` },
       ],
     },
     {
