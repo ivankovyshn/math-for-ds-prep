@@ -4,6 +4,8 @@ import type { SandboxBlock } from '../types.ts';
 /** Each sandbox is its own chunk, fetched when a lecture first shows it. */
 const LinearMap = lazy(() => import('./LinearMap.tsx'));
 const GradientDescent = lazy(() => import('./GradientDescent.tsx'));
+const CentralLimit = lazy(() => import('./CentralLimit.tsx'));
+const BayesCount = lazy(() => import('./BayesCount.tsx'));
 
 function Body({ block }: { block: SandboxBlock }) {
   switch (block.type) {
@@ -11,8 +13,10 @@ function Body({ block }: { block: SandboxBlock }) {
       return <LinearMap preset={block.preset} />;
     case 'gradientDescent':
       return <GradientDescent preset={block.preset} />;
-    default:
-      return null;
+    case 'clt':
+      return <CentralLimit />;
+    case 'bayesCount':
+      return <BayesCount />;
   }
 }
 

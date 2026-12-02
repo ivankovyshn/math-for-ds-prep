@@ -97,6 +97,7 @@ $\bar X \approx N\Big(\mu, \frac{\sigma^2}{n}\Big)$, equivalently $\frac{\bar X 
 
 The sum $\sum X_i$ is approximately $N(n\mu, n\sigma^2)$.`,
         },
+        { kind: 'sandbox', type: 'clt', caption: r`A die, a skewed waiting time and a biased coin look nothing alike, but the means of $n$ draws pile up into the same bell around $\mu$, narrowing like $\frac{\sigma}{\sqrt n}$.` },
         {
           kind: 'box',
           variant: 'tip',
