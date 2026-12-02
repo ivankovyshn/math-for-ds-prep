@@ -96,6 +96,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-11-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Error of a low-rank approximation',
     correctOptionId: 'a',
     generate: (g) => {

@@ -63,6 +63,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-02b-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'The product rule',
     correctOptionId: 'a',
     generate: (g) => {
@@ -90,6 +91,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-02b-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'The chain rule',
     correctOptionId: 'a',
     generate: (g) => {

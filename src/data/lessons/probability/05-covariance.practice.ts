@@ -123,6 +123,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pr-05-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Variance of a sum',
     correctOptionId: 'a',
     generate: (g) => {
@@ -181,6 +182,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pr-05-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Variance of a linear combination',
     correctOptionId: 'a',
     generate: (g) => {

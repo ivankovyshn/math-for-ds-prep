@@ -40,6 +40,11 @@ export interface Question {
   /** Set on Extra practice (Practice 2) questions; they stay out of module tests. */
   extra?: boolean;
   /**
+   * The learner types the answer, a whole number, instead of picking an option. The options stay: a typed number
+   * that equals a distractor's value gets that distractor's trap explanation. See README "Typed answers".
+   */
+  typed?: boolean;
+  /**
    * Parametric questions: builds a fresh variant (new numbers, same idea and traps) from a random source.
    * The question object itself holds one fixed variant, used where no seed is known.
    */
@@ -79,6 +84,8 @@ export interface QuestionTemplate {
   difficulty: Difficulty;
   keyConceptTag: string;
   correctOptionId: string;
+  /** See Question.typed. */
+  typed?: boolean;
   /** See Question.hint; the same text for every variant. */
   hint?: string;
   generate: (rng: Rng) => QuestionVariant;

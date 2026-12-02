@@ -112,6 +112,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'st-02-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'An MLE at the boundary',
     correctOptionId: 'a',
     generate: (g) => {

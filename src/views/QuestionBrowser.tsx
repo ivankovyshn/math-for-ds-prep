@@ -47,7 +47,7 @@ export function QuestionBrowser() {
               {[...l.questions, ...l.extra].map((base, i) => round && base.generate ? variantOf(base, round * 1000 + i) : base).map((q) => (
                 <article key={q.id} className="space-y-4 rounded-3xl border-2 border-line bg-surface p-4">
                   <div className="text-xs font-extrabold uppercase tracking-wider text-muted">
-                    {q.id} · {q.extra ? 'extra practice' : 'practice'}{q.generate ? ' · random values' : ''} · level {q.difficulty} · {q.keyConceptTag}
+                    {q.id} · {q.extra ? 'extra practice' : 'practice'}{q.generate ? ' · random values' : ''}{q.typed ? ' · typed answer' : ''} · level {q.difficulty} · {q.keyConceptTag}
                   </div>
                   <QuestionBody question={q} />
                   <ul className="space-y-2">

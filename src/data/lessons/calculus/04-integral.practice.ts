@@ -69,6 +69,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-04-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'The fundamental theorem',
     correctOptionId: 'a',
     generate: (g) => {
@@ -102,6 +103,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-04-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Signed area',
     correctOptionId: 'a',
     generate: (g) => {

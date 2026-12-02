@@ -104,6 +104,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'sm-02-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'The vertex of a parabola',
     correctOptionId: 'a',
     generate: (g) => {
@@ -156,6 +157,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'sm-02-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: "Vieta's formulas",
     correctOptionId: 'a',
     generate: (g) => {

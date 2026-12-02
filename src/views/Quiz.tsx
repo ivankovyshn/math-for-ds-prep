@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, CheckCircle2, ChevronDown, Clock, Dumbbell, Flame, Heart, HeartCrack, Lightbulb, Target, Trophy, X, XCircle } from 'lucide-react';
 import type { LectureSection, Question } from '../types.ts';
@@ -6,10 +6,11 @@ import { LESSON_BY_ID } from '../data/questions.ts';
 import { HEARTS_PER_SESSION } from '../data/modules.ts';
 import { formatClock, shuffle } from '../lib/session.ts';
 import { useProgress } from '../store/useProgress.ts';
-import { OptionList, QuestionBody } from '../components/QuestionCard.tsx';
+import { NumberAnswer, NumberPad, OptionList, QuestionBody } from '../components/QuestionCard.tsx';
+import { parseWholeNumber, showWhole, unreadable } from '../lib/answer.ts';
 import { Inline } from '../components/RichText.tsx';
 import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
-import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
+import { isToolsEvent, ToolButtons, ToolsPanel, useMedia } from '../components/Tools.tsx';
 import { LectureBlockView } from './Lecture.tsx';
 import { SupportLink } from '../components/Support.tsx';
 import { StreakCelebration } from '../components/Streak.tsx';
@@ -67,6 +68,12 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
   const [hint, setHint] = useState(false);
   // The lecture section that teaches this question, opened over the session so that nothing is lost.
   const [sectionOpen, setSectionOpen] = useState(false);
+  // Typed questions: the text in the answer field, why it could not be read, and the number that was checked.
+  const [typedText, setTypedText] = useState('');
+  const [typedError, setTypedError] = useState('');
+  const [typedValue, setTypedValue] = useState<number | null>(null);
+  const answerField = useRef<HTMLInputElement>(null);
+  const touch = useMedia('(pointer: coarse)');
 
   const q = questions[idx];
   // Options are shuffled once per question so that positions cannot be memorised.
@@ -75,11 +82,24 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
   const pickedOption = q.options.find((o) => o.id === selected);
   const hintText = q.hint ?? q.stepByStepSolution[0];
   const taught = teachingSection(q);
+  const typed = !!q.typed;
+  const padShown = typed && touch && phase === 'answering';
 
   const check = (timeout = false) => {
     if (phase !== 'answering' || outcome) return;
-    if (!timeout && !selected) return;
-    const correct = !timeout && selected === q.correctOptionId;
+    let pick = selected;
+    if (typed && !timeout) {
+      const n = parseWholeNumber(typedText);
+      if (n === null) {
+        if (typedText.trim()) setTypedError(unreadable(typedText));
+        return;
+      }
+      // A number that equals a distractor's value counts as picking it, so its trap explanation is shown.
+      pick = q.options.find((o) => o.value === n)?.id ?? null;
+      setSelected(pick);
+      setTypedValue(n);
+    } else if (!timeout && !selected) return;
+    const correct = !timeout && pick === q.correctOptionId;
     recordAnswer(q.id, correct, mode === 'mistakes', q.seed);
     if (correct) {
       setCorrectCount((v) => v + 1);
@@ -113,10 +133,23 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
     if (idx + 1 >= questions.length) return finish('passed');
     setIdx(idx + 1);
     setSelected(null);
+    setTypedText('');
+    setTypedError('');
+    setTypedValue(null);
     setHint(false);
     setSectionOpen(false);
     setPhase('answering');
     setTimeLeft(secondsPerQuestion ?? 0);
+  };
+
+  // A typed question takes the keyboard at once on a computer; touch screens use the keypad in the bottom bar.
+  useEffect(() => {
+    if (typed && !touch && phase === 'answering') answerField.current?.focus();
+  }, [q, typed, touch, phase]);
+
+  const typeKey = (key: string) => {
+    setTypedError('');
+    setTypedText((t) => (key === 'back' ? t.slice(0, -1) : key === 'sign' ? (/^[-−]/.test(t) ? t.slice(1) : `−${t}`) : (t + key).slice(0, 16)));
   };
 
   // Countdown for the speed drill.
@@ -141,7 +174,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
         e.preventDefault();
         if (phase === 'answering') check();
         else next();
-      } else if (phase === 'answering' && /^[1-5]$/.test(e.key)) {
+      } else if (phase === 'answering' && !typed && /^[1-5]$/.test(e.key)) {
         const o = options[Number(e.key) - 1];
         if (o) setSelected(o.id);
       }
@@ -207,7 +240,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
       </header>
 
       {/* Problem */}
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-44 pt-2">
+      <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pt-2 ${padShown ? 'pb-72' : 'pb-44'}`}>
         <div className="mb-3 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted">
           <span>{title} · {idx + 1} / {questions.length}</span>
           {!!secondsPerQuestion && (
@@ -226,12 +259,26 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
             className="space-y-5"
           >
             <QuestionBody question={q} />
-            <OptionList
-              options={options}
-              selectedId={selected}
-              onSelect={setSelected}
-              revealCorrectId={phase === 'feedback' ? q.correctOptionId : undefined}
-            />
+            {typed ? (
+              <NumberAnswer
+                ref={answerField}
+                value={typedText}
+                onChange={(v) => {
+                  setTypedText(v);
+                  setTypedError('');
+                }}
+                result={phase === 'feedback' ? (lastCorrect ? 'right' : 'wrong') : undefined}
+                error={typedError}
+                touch={touch}
+              />
+            ) : (
+              <OptionList
+                options={options}
+                selectedId={selected}
+                onSelect={setSelected}
+                revealCorrectId={phase === 'feedback' ? q.correctOptionId : undefined}
+              />
+            )}
             {hint && phase === 'answering' && (
               <motion.section initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border-l-4 border-warn bg-surface px-4 py-3">
                 <h3 className="mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-warn">
@@ -256,9 +303,19 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
       {/* Check bar */}
       {phase === 'answering' && (
         <div data-tools-bar className="tools-shift-fixed fixed inset-x-0 bottom-0 border-t-2 border-line bg-bg">
-          <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {padShown && (
+            <div className="mx-auto w-full max-w-2xl px-4 pt-3">
+              <NumberPad onKey={typeKey} />
+            </div>
+          )}
+          <div className={`mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${padShown ? 'pt-3' : 'pt-4'}`}>
             <span className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
-              <Kbd>1</Kbd>–<Kbd>{options.length}</Kbd> select · <Kbd>H</Kbd> hint · <Kbd>Enter</Kbd> check
+              {!typed && (
+                <>
+                  <Kbd>1</Kbd>–<Kbd>{options.length}</Kbd> select ·{' '}
+                </>
+              )}
+              <Kbd>H</Kbd> hint · <Kbd>Enter</Kbd> check
             </span>
             <div className="flex w-full gap-3 sm:w-auto">
               <Button
@@ -271,7 +328,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
               >
                 <Lightbulb size={19} /> <span className="hidden sm:inline">Hint</span>
               </Button>
-              <Button className="flex-1 sm:w-52 sm:flex-none" disabled={!selected} onClick={() => check()}>
+              <Button className="flex-1 sm:w-52 sm:flex-none" disabled={typed ? !typedText.trim() : !selected} onClick={() => check()}>
                 Check
               </Button>
             </div>
@@ -301,6 +358,11 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
 
                 {!lastCorrect && (
                   <div className="rounded-2xl border-2 border-line bg-bg px-4 py-3">
+                    {typedValue !== null && (
+                      <div className="mb-2 text-sm text-muted">
+                        You entered <span className="font-mono text-base font-extrabold text-danger">{showWhole(typedValue)}</span>
+                      </div>
+                    )}
                     <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-primary">Correct answer</div>
                     <div className="text-[17px]"><Inline text={correctOption.label} /></div>
                   </div>
@@ -309,7 +371,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
                 {!lastCorrect && pickedOption?.trapExplanation && (
                   <section className="rounded-2xl bg-danger-soft px-4 py-3">
                     <h3 className="mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-danger">
-                      <Target size={15} className="shrink-0" /> Distractor analysis · why your choice is a trap
+                      <Target size={15} className="shrink-0" /> Distractor analysis · why your {typed ? 'answer' : 'choice'} is a trap
                     </h3>
                     <p className="leading-relaxed"><Inline text={pickedOption.trapExplanation} /></p>
                   </section>

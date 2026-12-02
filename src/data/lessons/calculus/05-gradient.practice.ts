@@ -70,6 +70,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-05-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Steepest ascent',
     correctOptionId: 'a',
     generate: (g) => {

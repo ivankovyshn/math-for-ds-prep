@@ -66,6 +66,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-06-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Gradient through a computational graph',
     correctOptionId: 'a',
     generate: (g) => {
@@ -128,6 +129,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-06-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Backpropagation through a ReLU',
     correctOptionId: 'a',
     generate: (g) => {

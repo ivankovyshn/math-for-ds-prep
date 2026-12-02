@@ -123,6 +123,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ml-05-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Sum of squares',
     correctOptionId: 'a',
     generate: (g) => {
@@ -176,6 +177,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ml-05-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Choosing the base case',
     correctOptionId: 'a',
     generate: (g) => baseCase(g, [0, 1, 2, 3, 4]),

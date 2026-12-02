@@ -122,6 +122,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'op-03-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Choosing a batch size',
     correctOptionId: 'a',
     generate: (g) => {

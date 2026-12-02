@@ -169,6 +169,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-07-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Mixed partial derivatives',
     correctOptionId: 'a',
     generate: (g) => {

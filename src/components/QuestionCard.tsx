@@ -1,6 +1,8 @@
+import type { Ref } from 'react';
 import { motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { Check, Delete, X } from 'lucide-react';
 import type { Question, QuestionOption } from '../types.ts';
+import { cleanTyped } from '../lib/answer.ts';
 import { Diagram } from './Diagram.tsx';
 import { Pseudocode } from './Pseudocode.tsx';
 import { Inline, RichText, Tex } from './RichText.tsx';
@@ -77,6 +79,85 @@ export function OptionList({ options, selectedId, onSelect, revealCorrectId, dis
           </motion.button>
         );
       })}
+    </div>
+  );
+}
+
+interface NumberAnswerProps {
+  value: string;
+  onChange: (value: string) => void;
+  /** After Check: whether the typed number was right. The field is then locked. */
+  result?: 'right' | 'wrong';
+  /** Why the text could not be read (no heart is lost). */
+  error?: string;
+  /** Touch screens type on NumberPad instead of the system keyboard. */
+  touch: boolean;
+  ref?: Ref<HTMLInputElement>;
+}
+
+/** The answer field of a typed question: the learner works the number out and types it. */
+export function NumberAnswer({ value, onChange, result, error, touch, ref }: NumberAnswerProps) {
+  const look =
+    result === 'right'
+      ? 'border-primary bg-primary-soft text-primary'
+      : result === 'wrong'
+        ? 'border-danger bg-danger-soft text-danger'
+        : error
+          ? 'border-danger bg-surface text-fg'
+          : 'border-line bg-surface text-fg focus-within:border-accent';
+  return (
+    <div>
+      <label htmlFor="typed-answer" className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-muted">
+        Your answer · a whole number
+      </label>
+      <div className={`flex items-center gap-2 rounded-2xl border-2 border-b-4 px-4 transition-colors ${look}`}>
+        <input
+          id="typed-answer"
+          ref={ref}
+          value={value}
+          onChange={(e) => onChange(cleanTyped(e.target.value))}
+          readOnly={!!result}
+          // The letter shortcuts (H hint, C calculator, N scratchpad) still work while this field has focus.
+          data-shortcuts=""
+          inputMode={touch ? 'none' : 'numeric'}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="?"
+          aria-invalid={!!error}
+          aria-describedby="typed-answer-note"
+          className="h-14 min-w-0 flex-1 bg-transparent text-center font-mono text-3xl font-extrabold tabular-nums !outline-none placeholder:text-muted/60"
+        />
+        {result === 'right' && <Check size={26} strokeWidth={3} className="shrink-0" />}
+        {result === 'wrong' && <X size={26} strokeWidth={3} className="shrink-0" />}
+      </div>
+      <p id="typed-answer-note" className={`mt-2 min-h-5 text-sm ${error ? 'font-bold text-danger' : 'text-muted'}`} aria-live="polite">
+        {error || (result || touch ? '' : 'Type the number and press Enter.')}
+      </p>
+    </div>
+  );
+}
+
+const PAD = ['1', '2', '3', '4', '5', 'back', '6', '7', '8', '9', '0', 'sign'];
+
+/** On-screen keys for a typed answer on touch screens: the system keyboard would cover the question. */
+export function NumberPad({ onKey }: { onKey: (key: string) => void }) {
+  return (
+    <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Number keys">
+      {PAD.map((k) => (
+        <button
+          key={k}
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onKey(k)}
+          aria-label={k === 'back' ? 'Delete' : k === 'sign' ? 'Change the sign' : k}
+          className={`flex h-11 items-center justify-center rounded-xl border-2 border-b-4 border-line text-lg font-extrabold active:translate-y-[2px] active:border-b-2 ${
+            /\d/.test(k) ? 'bg-surface2 text-fg' : 'bg-bg text-accent'
+          }`}
+        >
+          {k === 'back' ? <Delete size={20} /> : k === 'sign' ? '±' : k}
+        </button>
+      ))}
     </div>
   );
 }

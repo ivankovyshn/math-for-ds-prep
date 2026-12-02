@@ -17,7 +17,7 @@ import { IconButton } from './ui.tsx';
 
 const DESKTOP = '(min-width: 1024px)';
 
-function useMedia(query: string) {
+export function useMedia(query: string) {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
     const m = window.matchMedia(query);
@@ -110,7 +110,8 @@ export function ToolsPanel({ pageKey, pageLabel, pin, suspended = false }: Panel
         return;
       }
       const t = e.target;
-      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) return;
+      // A typed-answer field takes digits only (data-shortcuts), so the letter shortcuts still work from it.
+      if ((t instanceof HTMLInputElement && t.dataset.shortcuts === undefined) || t instanceof HTMLTextAreaElement) return;
       const tab = e.key === 'c' || e.key === 'C' ? 'calc' : e.key === 'n' || e.key === 'N' ? 'notes' : null;
       if (!tab) return;
       e.preventDefault(); // the letter must not land in the calculator, which takes focus as it opens

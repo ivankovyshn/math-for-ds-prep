@@ -37,6 +37,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-06-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Rank by elimination',
     correctOptionId: 'a',
     generate: (g) => {
@@ -108,6 +109,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-06-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Rank–nullity theorem',
     correctOptionId: 'a',
     generate: (g) => {

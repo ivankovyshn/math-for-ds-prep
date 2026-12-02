@@ -54,6 +54,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'sm-04-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Combining logarithms',
     correctOptionId: 'a',
     generate: (g) => {

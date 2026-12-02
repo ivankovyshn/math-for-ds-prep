@@ -188,6 +188,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-07-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Powers via diagonalisation',
     correctOptionId: 'a',
     generate: (g) => {

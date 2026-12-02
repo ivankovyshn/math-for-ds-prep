@@ -103,6 +103,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'st-01-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Mean squared error',
     correctOptionId: 'a',
     generate: (g) => {

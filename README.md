@@ -24,6 +24,14 @@ Runs entirely in the browser. No account, no server, no API keys.
   opens the next section; reading to the end unlocks the practice.
 - **Practice 1** — 6 questions per lesson, easiest first, 3 hearts, a counter of correct answers in a row. At most one mistake
   passes the lesson.
+- **Typed answers** — in 46 practice questions the learner types the answer instead of picking it: at most two
+  per lesson, only at levels 2–3, and only where the answer is a whole number in every variant (a determinant, a
+  count, a derivative at a point), so there is no confusion over decimals and fractions. A typed number that
+  equals a distractor gets that distractor's trap explanation; text that is not a whole number (`2.5`, `1/2`) is
+  explained under the field and costs no heart. On touch screens a keypad with ± sits above the Check button
+  instead of the system keyboard. The question keeps its format in module tests, Review and Mistakes; Extra
+  practice and the lectures' quick checks stay multiple choice (`src/lib/answer.ts`, `NumberAnswer` in
+  `src/components/QuestionCard.tsx`).
 - **Extra practice (Practice 2)** — opens when Practice 1 ends with two or more mistakes (or out of hearts):
   6 new, gentler questions on the same ideas and traps. Passing it also passes the lesson.
 - **Hint** — before answering, `H` or the Hint button shows the first step of the solution, with a link that
@@ -178,6 +186,7 @@ explain it on the spot in a `definition` box.
   stepByStepSolution: [r`Step 1…`, r`Step 2…`, r`Step 3…`],  // at least 3 steps; the Hint shows the first
   keyConceptTag: 'Vector operations are componentwise',
   // hint: r`…`,                       // only when the first step already gives the answer away
+  // typed: true,                      // the learner types the answer, see below
 }
 ```
 
@@ -197,6 +206,10 @@ Rules of the format:
 - Every lesson needs at least 5 Practice 1 questions with at least one of each difficulty, at least 5 Extra
   practice questions (difficulty 1–2) and at least 2 quick checks in the lecture.
 - The order of options does not matter — the app shuffles them.
+- `typed: true` makes the learner type the answer. Use it only on a level 2–3 Practice 1 question whose key is a
+  whole number in every variant, labelled as just that number, with a numeric `value` on every option, and at
+  most twice per lesson. The prompt must say what number to give ("At which $x$ is the minimum reached?"), since
+  no options show it. `npm run verify` checks all of this.
 
 Then add an independent computation of the answer — for every question and every quick check — to `checks`
 in `scripts/verify.mjs`

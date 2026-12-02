@@ -66,6 +66,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-01-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Length is the root of the sum of squares',
     correctOptionId: 'a',
     generate: (g) => {

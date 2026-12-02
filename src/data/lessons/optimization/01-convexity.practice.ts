@@ -204,6 +204,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'op-01-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Minimising a maximum of lines',
     correctOptionId: 'a',
     generate: (g) => {

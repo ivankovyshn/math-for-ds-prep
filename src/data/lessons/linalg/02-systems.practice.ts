@@ -138,6 +138,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-02-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Counting free variables',
     correctOptionId: 'a',
     generate: (g) => {

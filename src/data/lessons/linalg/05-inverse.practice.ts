@@ -141,6 +141,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-05-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Gauss–Jordan inverse',
     correctOptionId: 'a',
     generate: (g) => {

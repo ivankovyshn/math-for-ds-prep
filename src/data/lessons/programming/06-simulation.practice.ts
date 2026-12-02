@@ -115,6 +115,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pg-06-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'How many runs?',
     correctOptionId: 'a',
     generate: (g) => {
@@ -141,6 +142,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pg-06-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'A random walk',
     correctOptionId: 'a',
     generate: (g) => {

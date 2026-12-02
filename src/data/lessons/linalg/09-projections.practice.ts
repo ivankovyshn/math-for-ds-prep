@@ -130,6 +130,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-09-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Trace of a projection',
     correctOptionId: 'a',
     generate: (g) => {

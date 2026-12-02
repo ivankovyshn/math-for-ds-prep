@@ -138,6 +138,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-03-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Taylor expansion around a ≠ 0',
     correctOptionId: 'a',
     generate: (g) => {

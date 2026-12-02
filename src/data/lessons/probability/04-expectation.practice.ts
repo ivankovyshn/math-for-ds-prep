@@ -110,6 +110,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pr-04-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Variance of a linear transformation',
     correctOptionId: 'a',
     generate: (g) => {
@@ -164,6 +165,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pr-04-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Variance of a difference',
     correctOptionId: 'a',
     generate: (g) => {

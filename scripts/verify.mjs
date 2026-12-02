@@ -2744,6 +2744,8 @@ for (const l of LESSONS) {
   for (const d of [1, 2, 3]) if (!l.questions.some((q) => q.difficulty === d)) fail(l.id, `has no level-${d} question`);
   if (l.extra.length < 5) fail(l.id, 'needs at least 5 Extra practice questions');
   if (l.extra.some((q) => q.difficulty > 2)) fail(l.id, 'Extra practice is gentler: difficulty 1–2 only');
+  if (l.questions.filter((q) => q.typed).length > 2) fail(l.id, 'at most 2 typed questions in a lesson\'s practice');
+  if (l.questions.some((q) => q.typed && q.difficulty === 1)) fail(l.id, 'level-1 questions stay multiple choice: no `typed`');
   for (const d of l.deeper ?? []) {
     if (!/^https:\/\/[^\s]+$/.test(d.url)) fail(l.id, `"Go deeper" link is not an https URL: ${d.url}`);
     if (!d.title.trim() || !d.source.trim()) fail(l.id, '"Go deeper" link needs a title and a source');
@@ -2833,6 +2835,7 @@ function checkStructure(q, tag = q.id) {
     if (o.id === q.correctOptionId && o.trapExplanation) fail(tag, 'correct option must not have a trapExplanation');
   }
   if (q.stepByStepSolution.length < 3) fail(tag, 'needs at least 3 solution steps');
+  if (q.typed) checkTyped(q, tag, correct);
   const texts = [q.promptText, q.mathFormula ?? '', ...q.options.flatMap((o) => [o.label, o.trapExplanation ?? '']), ...q.stepByStepSolution, q.hint ?? ''];
   for (const text of texts) {
     dollars(tag, text);
@@ -2842,6 +2845,16 @@ function checkStructure(q, tag = q.id) {
   if (q.mathFormula) renders(tag, q.mathFormula, true);
   for (const tex of texts.flatMap(formulasIn)) renders(tag, tex);
   return true;
+}
+
+// A typed question is answered with a whole number, so the key must be one in every variant, written as that
+// number; every option needs a numeric value, so that a typed distractor gets its trap explanation.
+function checkTyped(q, tag, correct) {
+  if (q.extra) fail(tag, 'Extra practice stays multiple choice: no `typed`');
+  if (!Number.isInteger(correct.value)) fail(tag, `typed answers are whole numbers, the key is ${show(correct.value)}`);
+  else if (squash(correct.label).replace(/^−/, '-') !== String(correct.value)) fail(tag, `typed: the key's label "${correct.label}" is not just the number ${correct.value}`);
+  if (q.options.some((o) => typeof o.value !== 'number')) fail(tag, 'typed: every option needs a numeric value');
+  if (/\bwhich (of|one|statement)|\btrue or false\b|\bstatements?\b/i.test(q.promptText)) fail(tag, 'typed: the prompt reads as a choice between options');
 }
 
 // The Hint shows the first solution step unless the question has its own hint, so that step must not give the

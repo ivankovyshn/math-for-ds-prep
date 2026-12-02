@@ -102,6 +102,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ca-02-8',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Velocity is the derivative',
     correctOptionId: 'a',
     generate: (g) => {

@@ -97,6 +97,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'op-05-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'A constraint that may or may not bind',
     correctOptionId: 'a',
     generate: (g) => {
@@ -111,7 +112,7 @@ export const practice: QuestionTemplate[] = [
       const active = xs === b;
       return {
         params: { a, b, up: up ? 1 : 0 },
-        promptText: r`Minimise $(x ${a < 0 ? '+' : '-'} ${Math.abs(a)})^2$ subject to $x ${up ? r`\le` : r`\ge`} ${b}$.`,
+        promptText: r`Minimise $(x ${a < 0 ? '+' : '-'} ${Math.abs(a)})^2$ subject to $x ${up ? r`\le` : r`\ge`} ${b}$. At which $x$ is the minimum reached?`,
         options: [
           { id: 'a', label: `$${xs}$`, value: xs },
           { id: 'b', label: `$${active ? a : b}$`, value: active ? a : b, trapExplanation: active ? r`$x = ${a}$ is the free minimum, but it violates $x ${up ? r`\le` : r`\ge`} ${b}$.` : r`The free minimum ${a} is feasible, so the constraint does not bind.` },
@@ -129,6 +130,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'op-05-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'The KKT multiplier',
     correctOptionId: 'a',
     generate: (g) => {

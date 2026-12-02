@@ -162,6 +162,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ml-03-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Counting functions',
     correctOptionId: 'a',
     generate: (g) => {
@@ -192,6 +193,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ml-03-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Counting injections',
     correctOptionId: 'a',
     generate: (g) => {

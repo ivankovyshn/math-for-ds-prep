@@ -70,6 +70,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-04-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: '3×3 cofactor expansion',
     correctOptionId: 'a',
     generate: (g) => {
@@ -113,6 +114,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-04-4',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'det(cA) = cⁿ det A',
     correctOptionId: 'a',
     generate: (g) => {

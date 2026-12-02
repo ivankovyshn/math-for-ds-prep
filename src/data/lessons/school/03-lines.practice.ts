@@ -157,6 +157,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'sm-03-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Setting up a system',
     correctOptionId: 'a',
     generate: (g) => {

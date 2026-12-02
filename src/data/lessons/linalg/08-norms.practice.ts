@@ -162,6 +162,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'la-08-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Orthogonal matrices preserve lengths',
     correctOptionId: 'a',
     generate: (g) => {

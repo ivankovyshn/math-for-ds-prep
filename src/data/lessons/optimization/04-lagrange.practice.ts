@@ -68,6 +68,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'op-04-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Finding the multiplier',
     correctOptionId: 'a',
     generate: (g) => {
@@ -147,6 +148,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'op-04-6',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'PCA as a constrained problem',
     correctOptionId: 'a',
     generate: (g) => {

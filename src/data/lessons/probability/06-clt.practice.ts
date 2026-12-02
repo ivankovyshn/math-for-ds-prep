@@ -67,6 +67,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'pr-06-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Choosing a sample size',
     correctOptionId: 'a',
     generate: (g) => {

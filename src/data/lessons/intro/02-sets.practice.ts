@@ -119,6 +119,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ml-02-3',
     difficulty: 2,
+    typed: true,
     keyConceptTag: 'Inclusion–exclusion',
     correctOptionId: 'a',
     generate: (g) => {
@@ -158,6 +159,7 @@ export const practice: QuestionTemplate[] = [
   {
     id: 'ml-02-5',
     difficulty: 3,
+    typed: true,
     keyConceptTag: 'Cartesian product',
     correctOptionId: 'a',
     generate: (g) => {
