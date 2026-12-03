@@ -48,7 +48,7 @@ export default defineLesson({
           text: r`Walk the angle $\theta$ anticlockwise from the positive $x$-axis around the circle of radius 1. The point you reach has coordinates $(\cos\theta, \sin\theta)$: cosine is the horizontal coordinate, sine the vertical one. Pythagoras on the right triangle gives the most used identity, and the tangent is their ratio:`,
         },
         { kind: 'formula', tex: r`\sin^2\theta + \cos^2\theta = 1, \qquad \tan\theta = \frac{\sin\theta}{\cos\theta}` },
-        { kind: 'diagram', type: 'unitCircle' },
+        { kind: 'sandbox', type: 'unitCircle', caption: r`The point at angle $\theta$ is $(\cos\theta, \sin\theta)$. Carried to the right, its height draws the graph of $\sin\theta$ over one full turn.` },
         {
           kind: 'formula',
           tex: r`\begin{array}{c|ccccc} \theta & 0 & 30^\circ & 45^\circ & 60^\circ & 90^\circ \\ \hline \sin\theta & 0 & \tfrac12 & \tfrac{\sqrt2}{2} & \tfrac{\sqrt3}{2} & 1 \\ \cos\theta & 1 & \tfrac{\sqrt3}{2} & \tfrac{\sqrt2}{2} & \tfrac12 & 0 \end{array}`,

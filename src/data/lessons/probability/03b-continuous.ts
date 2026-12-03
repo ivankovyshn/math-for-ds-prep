@@ -115,7 +115,7 @@ export default defineLesson({
 
 <i>Standardising</i>: $Z = \frac{X - \mu}{\sigma}$ counts how many standard deviations $X$ is from the mean, and $Z \sim N(0, 1)$.`,
         },
-        { kind: 'diagram', type: 'normal', caption: r`The 68–95–99.7 rule: a normal variable lies within $1\sigma$ of the mean about 68% of the time, within $2\sigma$ about 95%, within $3\sigma$ about 99.7%.` },
+        { kind: 'sandbox', type: 'normalArea', caption: r`The 68–95–99.7 rule: a normal variable lies within $1\sigma$ of the mean about 68% of the time, within $2\sigma$ about 95%, within $3\sigma$ about 99.7%. It starts at $N(50, 10^2)$, the distribution of the example below.` },
         {
           kind: 'example',
           title: 'Bands and tails',

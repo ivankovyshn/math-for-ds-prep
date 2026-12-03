@@ -20,7 +20,7 @@ export default defineLesson({
           kind: 'text',
           text: r`The <i>projection</i> of $\mathbf{b}$ onto the line through $\mathbf{a}$ is the point $\mathbf{p}$ of that line closest to $\mathbf{b}$. "Closest" means the error $\mathbf{e} = \mathbf{b} - \mathbf{p}$ is perpendicular to $\mathbf{a}$.`,
         },
-        { kind: 'diagram', type: 'projection', caption: r`$\mathbf{p}$ is the shadow of $\mathbf{b}$ on the line through $\mathbf{a}$; the error $\mathbf{e} = \mathbf{b} - \mathbf{p}$ meets the line at a right angle.` },
+        { kind: 'sandbox', type: 'projection', caption: r`$\mathbf{p}$ is the shadow of $\mathbf{b}$ on the line through $\mathbf{a}$; the error $\mathbf{e} = \mathbf{b} - \mathbf{p}$ meets the line at a right angle. Every other point $\mathbf{q}$ of the line is farther from $\mathbf{b}$.` },
         {
           kind: 'text',
           text: r`Write $\mathbf{p} = \hat{x}\mathbf{a}$. The condition $\mathbf{a}\cdot(\mathbf{b} - \hat{x}\mathbf{a}) = 0$ gives $\hat{x} = \frac{\mathbf{a}\cdot\mathbf{b}}{\mathbf{a}\cdot\mathbf{a}}$:`,

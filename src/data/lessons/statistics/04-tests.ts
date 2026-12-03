@@ -77,6 +77,7 @@ export default defineLesson({
 
 • <i>Type II error</i>: not rejecting a false $H_0$ (a missed effect), with probability $\beta$. The <i>power</i> $1 - \beta$ is the chance of detecting a real effect; it grows with the effect size and with $n$.`,
         },
+        { kind: 'sandbox', type: 'pValue', caption: r`The p-value is the tail area beyond the observed $z$, computed as if $H_0$ were true. It is at most $\alpha$ exactly when $z$ lands in the rejection zone, so the two ways of running the test always agree.` },
         {
           kind: 'box',
           variant: 'pitfall',

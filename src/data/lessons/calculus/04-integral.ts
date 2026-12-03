@@ -22,7 +22,7 @@ export default defineLesson({
           text: r`To find the area under $f$ between $a$ and $b$, cut $[a, b]$ into $n$ strips of width $\Delta x = \frac{b - a}{n}$ and add up rectangles. As the strips get thinner, the <i>Riemann sums</i> approach the <i>definite integral</i>:`,
         },
         { kind: 'formula', tex: r`\int_a^b f(x)\,dx = \lim_{n\to\infty}\sum_{i=1}^{n} f(x_i)\,\Delta x` },
-        { kind: 'diagram', type: 'riemann', caption: r`Left Riemann sum: each rectangle takes its height from the left end of its strip. More, thinner strips shrink the gap to the true area.` },
+        { kind: 'sandbox', type: 'riemann', caption: r`Each rectangle takes its height from the left end, the midpoint or the right end of its strip. More, thinner strips shrink the gap to the true area, and midpoints shrink it fastest.` },
         {
           kind: 'quiz',
           id: 'ca-04-q1',

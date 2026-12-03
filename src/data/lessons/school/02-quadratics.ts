@@ -124,7 +124,7 @@ For $x^2 + bx + c$ look for two numbers whose <i>product is $c$</i> and whose <i
           tex: r`x_{\text{vertex}} = -\frac{b}{2a}, \qquad x_1 + x_2 = -\frac{b}{a}, \qquad x_1x_2 = \frac{c}{a}`,
           caption: r`The last two are Vieta's formulas: the roots' sum and product, read off without solving.`,
         },
-        { kind: 'diagram', type: 'parabola' },
+        { kind: 'sandbox', type: 'parabola', caption: r`It starts at $y = x^2 - 2x - 3$: roots $-1$ and $3$, and the vertex halfway between them at $x = 1$. The sign of $a$ turns the parabola over; the sign of $D$ decides how often it meets the $x$-axis.` },
         {
           kind: 'box',
           variant: 'tip',

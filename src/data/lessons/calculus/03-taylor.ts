@@ -55,7 +55,7 @@ export default defineLesson({
           text: r`Matching more derivatives at $a$ gives better approximations. The Taylor polynomial of degree $n$ has the same value and the same first $n$ derivatives as $f$ at $a$:`,
         },
         { kind: 'formula', tex: r`T_n(x) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x - a)^k = f(a) + f'(a)(x - a) + \frac{f''(a)}{2}(x - a)^2 + \dots` },
-        { kind: 'diagram', type: 'taylor', caption: r`$\sin x$ with $T_1(x) = x$ and $T_3(x) = x - \frac{x^3}{6}$ at $a = 0$: each extra term hugs the curve over a wider range.` },
+        { kind: 'sandbox', type: 'taylor', caption: r`Taylor polynomials at $a = 0$, starting with $T_3(x) = x - \frac{x^3}{6}$ for $\sin x$. The bar under the graph marks where $T_n$ is within 0.05 of the function: each extra term widens it, as long as the series converges there.` },
         {
           kind: 'text',
           text: r`At $a = 0$ (the Maclaurin series) the most useful ones are:`,

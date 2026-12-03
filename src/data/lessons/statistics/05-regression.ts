@@ -22,7 +22,7 @@ export default defineLesson({
           text: r`Simple linear regression models a response $y$ as a straight-line function of a feature $x$ plus noise: $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$. A fitted line $\hat y = \hat\beta_0 + \hat\beta_1 x$ leaves <i>residuals</i> $e_i = y_i - \hat y_i$. Least squares picks the line that minimises their squares:`,
         },
         { kind: 'formula', tex: r`\min_{\beta_0,\ \beta_1}\ \sum_{i=1}^n \big(y_i - \beta_0 - \beta_1 x_i\big)^2` },
-        { kind: 'diagram', type: 'regression', caption: r`The least-squares line and the residuals (dashed). Squaring makes big misses expensive and lets positive and negative residuals not cancel.` },
+        { kind: 'sandbox', type: 'leastSquares', caption: r`Each residual $e_i = y_i - \hat y_i$ is drawn as a square, so $\sum e_i^2$ is their total area. Squaring makes big misses expensive and keeps positive and negative residuals from cancelling.` },
         {
           kind: 'quiz',
           id: 'st-05-q1',

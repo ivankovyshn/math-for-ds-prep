@@ -22,7 +22,7 @@ export default defineLesson({
           text: r`The average rate of change of $f$ between $x$ and $x + h$ is the slope of the secant line, $\frac{f(x + h) - f(x)}{h}$. Let $h$ shrink and the secant turns into the tangent:`,
         },
         { kind: 'formula', tex: r`f'(x) = \lim_{h\to0}\frac{f(x + h) - f(x)}{h}` },
-        { kind: 'diagram', type: 'tangent', caption: r`Secants through $(a, f(a))$ and a nearby point approach the tangent line, whose slope is $f'(a)$.` },
+        { kind: 'sandbox', type: 'secant', caption: r`The secant through $(a, f(a))$ and $(a + h, f(a + h))$ has slope $\frac{f(a + h) - f(a)}{h}$. As $h$ shrinks it turns into the tangent, whose slope is $f'(a)$.` },
         {
           kind: 'example',
           title: 'From the definition',

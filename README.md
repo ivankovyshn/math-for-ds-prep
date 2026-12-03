@@ -38,11 +38,21 @@ Runs entirely in the browser. No account, no server, no API keys.
   opens the lecture section teaching it on top of the session.
 - **Sandboxes** — interactive figures inside lectures, in place of a static diagram: chips pick a case, the
   figure is large and draggable (mouse or finger), sliders sit below, the live numbers and formula on the left and
-  2–3 goals on the right that tick themselves off once met (no hearts, nothing locked). Narrow screens get a figure
-  of their own shape. Each sandbox is its own chunk (`src/sandboxes/`, shared parts in `kit.tsx`); a lecture uses
-  one with `{ kind: 'sandbox', type, preset, caption }`, and the type and preset are checked by TypeScript. So far:
-  the matrix as a map of the plane (la-03, la-04, la-07); gradient descent on a narrow bowl with the learning rate
-  and momentum (op-02, op-03); the central limit theorem by simulation (pr-06); Bayes counted on 1,000 people (pr-02).
+  2–3 goals on the right that tick themselves off once they have held for half a second, so sweeping a slider past
+  the answer does not count (no hearts, nothing locked). Narrow screens get a figure of their own shape. Each sandbox
+  is its own chunk (`src/sandboxes/`, shared parts in `kit.tsx`); a lecture uses one with
+  `{ kind: 'sandbox', type, preset?, caption }`, and the type and preset are checked by TypeScript. There are 15:
+  - school maths: the parabola with its roots, vertex and discriminant (sm-02); the unit circle unrolled into the
+    sine wave (sm-05);
+  - linear algebra: the matrix as a map of the plane (la-03, la-04, la-07); projection onto a line (la-09); PCA by
+    turning a direction through a cloud with the example's covariance matrix (la-12);
+  - calculus: the secant turning into the tangent (ca-02); Taylor polynomials and where they agree (ca-03);
+    left, midpoint and right Riemann sums (ca-04);
+  - optimisation: gradient descent on a narrow bowl with the learning rate and momentum (op-02, op-03);
+  - probability: Bayes counted on 1,000 people (pr-02); areas under the normal curve (pr-03b); the central limit
+    theorem by simulation (pr-06);
+  - statistics: confidence intervals drawn forty at a time (st-03); the p-value as a tail area against α (st-04);
+    least squares with every residual drawn as a square (st-05).
 - **Go deeper** — lectures on the hardest topics end with one or two free outside resources (3Blue1Brown,
   MIT OpenCourseWare, Paul's Online Math Notes, StatLect and others) for when one short lecture is not enough.
 - **Feedback drawer** — after every answer: the step-by-step first-principles breakdown and, if you were wrong,

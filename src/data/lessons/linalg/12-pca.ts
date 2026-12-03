@@ -69,7 +69,7 @@ export default defineLesson({
 
 The same directions come out of the SVD of the centred data: the PCs are the right singular vectors of $X$, and $\lambda_i = \frac{\sigma_i^2}{n - 1}$.`,
         },
-        { kind: 'diagram', type: 'pca', caption: r`PC1 points along the direction of largest spread; PC2 is perpendicular to it. Keeping only PC1 turns 2D data into 1D with little loss.` },
+        { kind: 'sandbox', type: 'pca', caption: r`The first cloud has the covariance matrix of the example below. Turning $\mathbf{u}$ moves variance from one direction to another: the most lies along PC1, the least along PC2, perpendicular to it, and the total stays $\operatorname{tr}C$.` },
         {
           kind: 'example',
           title: 'Finding PC1',

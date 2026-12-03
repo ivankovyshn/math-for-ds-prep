@@ -123,8 +123,12 @@ export type LectureBlock =
 export type SandboxBlock =
   | { kind: 'sandbox'; type: 'linearMap'; preset: 'grid' | 'det' | 'eigen'; caption?: string }
   | { kind: 'sandbox'; type: 'gradientDescent'; preset: 'rate' | 'momentum'; caption?: string }
-  | { kind: 'sandbox'; type: 'clt'; caption?: string }
-  | { kind: 'sandbox'; type: 'bayesCount'; caption?: string };
+  | {
+      kind: 'sandbox';
+      /** Sandboxes used in one lesson only, so they need no preset. */
+      type: 'clt' | 'bayesCount' | 'parabola' | 'unitCircle' | 'projection' | 'pca' | 'secant' | 'taylor' | 'riemann' | 'normalArea' | 'intervals' | 'pValue' | 'leastSquares';
+      caption?: string;
+    };
 
 export interface LectureSection {
   title: string;

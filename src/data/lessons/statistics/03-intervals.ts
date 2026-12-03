@@ -44,7 +44,7 @@ export default defineLesson({
           kind: 'text',
           text: r`The parameter $\mu$ is fixed; the interval is random, because it is computed from a random sample. "95%" describes the procedure: if you repeated the study many times, about 95% of the intervals would contain $\mu$.`,
         },
-        { kind: 'diagram', type: 'ciCoverage', caption: r`Twenty samples, twenty 95% intervals. Each is centred at its own $\bar x$; on average one in twenty misses the true mean.` },
+        { kind: 'sandbox', type: 'intervals', caption: r`Forty samples, forty intervals, each centred at its own $\bar x$. At the 95% level about one in twenty misses the true mean, and which ones miss changes with every draw.` },
         {
           kind: 'box',
           variant: 'pitfall',
