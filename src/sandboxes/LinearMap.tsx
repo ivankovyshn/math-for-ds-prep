@@ -83,14 +83,14 @@ export default function LinearMap({ preset }: { preset: keyof typeof PRESETS }) 
     moved.push(<line key={`h${k}`} x1={T(-14, k)[0]} y1={T(-14, k)[1]} x2={T(14, k)[0]} y2={T(14, k)[1]} style={st} />);
   }
 
-  const vector = (x: number, y: number, color: string, label: string, id: string) => {
+  const vector = (x: number, y: number, color: string, label: string, id: string, ink = color) => {
     const [ex, ey] = P(x, y);
     const n = Math.hypot(x, y) || 1;
     const [lx, ly] = P(x + (x / n) * 0.45, y + (y / n) * 0.45);
     return (
       <g key={id}>
         <line x1={OX} y1={OY} x2={ex} y2={ey} style={{ stroke: color, strokeWidth: 5, strokeLinecap: 'round' }} />
-        <text x={lx} y={ly + 6} textAnchor="middle" style={{ fill: color, fontSize: 18, fontWeight: 900 }}>
+        <text x={lx} y={ly + 6} textAnchor="middle" style={{ fill: ink, fontSize: 18, fontWeight: 900 }}>
           {label}
         </text>
         <Handle x={ex} y={ey} id={id} color={color} />
@@ -149,7 +149,7 @@ export default function LinearMap({ preset }: { preset: keyof typeof PRESETS }) 
           <polygon points={[[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => T(x, y).join(',')).join(' ')} style={{ fill: COL.warn, fillOpacity: 0.2, stroke: COL.warn, strokeWidth: 2, strokeLinejoin: 'round' }} />
           <polygon points={F_SHAPE.map(([x, y]) => T(x, y).join(',')).join(' ')} style={{ fill: COL.warn, stroke: COL.warn, strokeLinejoin: 'round' }} />
           {vector(a, c, COL.danger, 'e₁', 'i')}
-          {vector(b, d, COL.primary, 'e₂', 'j')}
+          {vector(b, d, COL.primary, 'e₂', 'j', COL.primaryInk)}
         </Figure>
       }
       sliders={<Slider id={`linear-map-${preset}-t`} label="Apply A" min={0} max={1} step={0.01} value={t} onChange={setT} display={`${Math.round(t * 100)}%`} />}
@@ -159,9 +159,9 @@ export default function LinearMap({ preset }: { preset: keyof typeof PRESETS }) 
             <span className="font-mono text-sm">A =</span>
             <span className="inline-grid grid-cols-2 gap-x-3.5 rounded-md border-x-2 border-muted px-2 text-right font-mono text-[15px] leading-normal">
               <span className="text-danger">{num(a)}</span>
-              <span className="text-primary">{num(b)}</span>
+              <span className="text-primary-ink">{num(b)}</span>
               <span className="text-danger">{num(c)}</span>
-              <span className="text-primary">{num(d)}</span>
+              <span className="text-primary-ink">{num(d)}</span>
             </span>
             <span className="font-mono text-sm">
               det A = {factor(a)}·{factor(d)} − {factor(b)}·{factor(c)} = {num(det)}

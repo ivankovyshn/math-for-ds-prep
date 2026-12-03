@@ -76,7 +76,7 @@ export default function PValue() {
               {num(v)}
             </text>
           ))}
-          <text x={W - 8} y={BASE - 10} textAnchor="end" style={{ fill: COL.warn, fontSize: 12, fontWeight: 800 }}>
+          <text x={W - 8} y={BASE - 10} textAnchor="end" style={{ fill: COL.warnInk, fontSize: 12, fontWeight: 800 }}>
             reject H₀
           </text>
           <line x1={X(z)} y1={18} x2={X(z)} y2={BASE} style={{ stroke: COL.accent, strokeWidth: 2.5 }} />
@@ -94,7 +94,7 @@ export default function PValue() {
           </p>
           <p>{reject ? <Pill tone="ok">p ≤ α: reject H₀ at α = {alpha}</Pill> : <Pill tone="mid">p &gt; α: do not reject H₀ at α = {alpha}</Pill>}</p>
           <p className="text-sm text-muted">
-            <span className="text-danger">Red</span>: results at least as extreme as z, if H₀ is true. <span className="text-warn">Yellow</span>: where z must land to reject, beyond {side === 'two' ? '±' : ''}
+            <span className="text-danger">Red</span>: results at least as extreme as z, if H₀ is true. <span className="text-warn-ink">Yellow</span>: where z must land to reject, beyond {side === 'two' ? '±' : ''}
             {zc}.
           </p>
         </>

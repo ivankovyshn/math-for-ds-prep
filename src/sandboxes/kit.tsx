@@ -19,6 +19,9 @@ export const COL = {
   accent: 'var(--c-accent)',
   danger: 'var(--c-danger)',
   warn: 'var(--c-warn)',
+  /** For text: warn and primary are too light to read on the light theme's background. */
+  warnInk: 'var(--c-warn-ink)',
+  primaryInk: 'var(--c-primary-ink)',
   violet: 'var(--c-violet)',
 };
 
@@ -225,7 +228,7 @@ export interface Goal {
 }
 
 export function Pill({ tone, children }: { tone: 'ok' | 'mid' | 'bad'; children: ReactNode }) {
-  const look = { ok: 'bg-primary-soft text-primary', mid: 'bg-warn/15 text-warn', bad: 'bg-danger-soft text-danger' }[tone];
+  const look = { ok: 'bg-primary-soft text-primary-ink', mid: 'bg-warn/15 text-warn-ink', bad: 'bg-danger-soft text-danger' }[tone];
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold ${look}`}>{children}</span>;
 }
 
@@ -280,7 +283,7 @@ export function SandboxCard(p: { hint: string; actions?: ReactNode; chips?: Reac
             {p.goals.map((g) => {
               const ticked = done.includes(g.id);
               return (
-                <li key={g.id} className={`flex gap-2 text-sm leading-snug ${ticked ? 'text-primary' : 'text-muted'}`}>
+                <li key={g.id} className={`flex gap-2 text-sm leading-snug ${ticked ? 'text-primary-ink' : 'text-muted'}`}>
                   <motion.span key={String(ticked)} initial={ticked ? { scale: 0.4 } : false} animate={{ scale: 1 }} className="mt-px shrink-0">
                     {ticked ? <CheckCircle2 size={18} /> : <Circle size={18} />}
                   </motion.span>

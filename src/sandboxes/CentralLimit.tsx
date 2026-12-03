@@ -111,7 +111,7 @@ export default function CentralLimit() {
             σ/√n = {num(D.sd, 3)}/√{n} = {num(se, 3)}
           </p>
           <p className="text-sm text-muted">
-            <span className="text-warn">Curve</span>: the normal distribution the theorem predicts. n = 1 shows the source itself.
+            <span className="text-warn-ink">Curve</span>: the normal distribution the theorem predicts. n = 1 shows the source itself.
           </p>
         </>
       }

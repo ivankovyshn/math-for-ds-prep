@@ -125,7 +125,7 @@ export default function UnitCircle() {
             <text
               key={name}
               x={CX + sx * (R + 8)}
-              y={CY - sy * (R - 6) + 4}
+              y={sy > 0 ? CY - R - 8 : CY + R + 16}
               textAnchor={sx > 0 ? 'end' : 'start'}
               style={{ fill: quadrant === i ? COL.fg : COL.muted, fillOpacity: quadrant === i ? 1 : 0.6, fontSize: 11, fontWeight: 800 }}
             >

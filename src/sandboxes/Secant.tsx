@@ -92,10 +92,10 @@ export default function Secant() {
       readout={
         <>
           <p className="font-mono text-sm">
-            <span className="text-warn">secant</span>: (f(a + h) − f(a)) / h = <span className="text-[22px] font-black">{num(m, 3)}</span>
+            <span className="text-warn-ink">secant</span>: (f(a + h) − f(a)) / h = <span className="text-[22px] font-black">{num(m, 3)}</span>
           </p>
           <p className="font-mono text-sm">
-            <span className="text-primary">tangent</span>: f′(a) = a²/2 − 1 = {num(d, 3)}
+            <span className="text-primary-ink">tangent</span>: f′(a) = a²/2 − 1 = {num(d, 3)}
           </p>
           <p className="text-sm text-muted">
             f(x) = x³/6 − x. The secant is off by {num(Math.abs(m - d), 4)}.

@@ -106,7 +106,7 @@ export default function Taylor() {
       readout={
         <>
           <p className="font-mono text-sm">
-            <span className="text-warn">T{digits(n, SUB)}(x)</span> = {terms.join('') || '0'}
+            <span className="text-warn-ink">T{digits(n, SUB)}(x)</span> = {terms.join('') || '0'}
             {count > terms.length && ' + …'}
           </p>
           <p className="text-sm">

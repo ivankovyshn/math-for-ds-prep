@@ -84,7 +84,7 @@ export default function Intervals() {
             );
           })}
           <line x1={X(MU)} y1={20} x2={X(MU)} y2={270} style={{ stroke: COL.primary, strokeWidth: 2.5 }} />
-          <text x={X(MU) + 6} y={16} style={{ fill: COL.primary, fontSize: 15, fontWeight: 900 }}>
+          <text x={X(MU) + 6} y={16} style={{ fill: COL.primaryInk, fontSize: 15, fontWeight: 900 }}>
             μ
           </text>
         </Figure>

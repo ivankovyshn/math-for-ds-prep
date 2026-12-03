@@ -109,8 +109,8 @@ export default function Projection() {
           {arrow(a, COL.accent, 4)}
           {arrow(b, COL.warn, 4)}
           {label(a, 'a', COL.accent)}
-          {label(b, 'b', COL.warn)}
-          {Math.hypot(...p) > 0.4 && label(p, 'p', COL.primary, 26)}
+          {label(b, 'b', COL.warnInk)}
+          {Math.hypot(...p) > 0.4 && label(p, 'p', COL.primaryInk, 26)}
           {en > 0.6 && (
             <text x={P((p[0] + b[0]) / 2, (p[1] + b[1]) / 2)[0] + 10} y={P((p[0] + b[0]) / 2, (p[1] + b[1]) / 2)[1]} style={{ fill: COL.danger, fontSize: 16, fontWeight: 900 }}>
               e
@@ -128,7 +128,7 @@ export default function Projection() {
             x̂ = a·b / a·a = {num(ab)} / {num(aa)} = <span className="text-[22px] font-black">{num(xh, 3)}</span>
           </p>
           <p className="font-mono text-sm">
-            <span className="text-primary">p</span> = x̂a = {vec(p)}
+            <span className="text-primary-ink">p</span> = x̂a = {vec(p)}
           </p>
           <p className="font-mono text-sm">
             <span className="text-danger">e</span> = b − p = {vec(e)}, and a·e = {num(dot(a, e))}

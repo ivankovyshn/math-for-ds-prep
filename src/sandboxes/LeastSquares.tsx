@@ -106,7 +106,7 @@ export default function LeastSquares() {
             ŷ = {num(c)} {signed(m)}·x
           </p>
           <p className="font-mono text-sm">
-            <span className="text-warn">Total area of the squares</span>: Σ eᵢ² = <span className="text-[22px] font-black">{num(cur)}</span>
+            <span className="text-warn-ink">Total area of the squares</span>: Σ eᵢ² = <span className="text-[22px] font-black">{num(cur)}</span>
           </p>
           {own ? (
             <p className="text-sm text-muted">
