@@ -2,6 +2,7 @@ import type { ProgressData } from '../store/useProgress.ts';
 import { longestRun, runEndingAt } from './streak.ts';
 
 const earlier = (a: string, b: string) => (a <= b ? a : b);
+const later = (a: string, b: string) => (a >= b ? a : b);
 
 function unionEarliest(a: Record<string, string>, b: Record<string, string>): Record<string, string> {
   const out = { ...a };
@@ -11,9 +12,10 @@ function unionEarliest(a: Record<string, string>, b: Record<string, string>): Re
 
 /**
  * Joins the progress of two devices so that nothing either of them earned is lost: a lesson passed on either
- * is passed (best score, first date), a lecture read on either is read, a mistake open on either stays open
- * (the most recent record of it wins), and a day practised on either counts for the streak. The theme is
- * the first argument's (the device in hand).
+ * is passed (best score, first date), a lecture read on either is read, and a day practised on either counts
+ * for the streak. A mistake is open when its most recent miss on either is later than its most recent clearing
+ * on either: a mistake cleared on one device stays cleared, a new miss opens it again. The theme is the first
+ * argument's (the device in hand).
  */
 export function mergeProgress(local: ProgressData, remote: ProgressData): ProgressData {
   const completedNodes = { ...local.completedNodes };
@@ -26,10 +28,16 @@ export function mergeProgress(local: ProgressData, remote: ProgressData): Progre
     }
   }
 
-  const mistakes = { ...local.mistakes };
-  for (const [id, r] of Object.entries(remote.mistakes)) {
-    const l = mistakes[id];
-    if (!l || r.lastMissedAt > l.lastMissedAt || (r.lastMissedAt === l.lastMissedAt && r.misses > l.misses)) mistakes[id] = r;
+  const mistakesCleared = { ...local.mistakesCleared };
+  for (const [id, t] of Object.entries(remote.mistakesCleared)) mistakesCleared[id] = mistakesCleared[id] ? later(mistakesCleared[id], t) : t;
+
+  const mistakes: ProgressData['mistakes'] = {};
+  for (const id of new Set([...Object.keys(local.mistakes), ...Object.keys(remote.mistakes)])) {
+    const l = local.mistakes[id];
+    const r = remote.mistakes[id];
+    const m = !l ? r : !r ? l : r.lastMissedAt > l.lastMissedAt || (r.lastMissedAt === l.lastMissedAt && r.misses > l.misses) ? r : l;
+    const cleared = mistakesCleared[id];
+    if (!cleared || m.lastMissedAt > cleared) mistakes[id] = m;
   }
 
   const activeDays = [...new Set([...local.activeDays, ...remote.activeDays])].sort();
@@ -48,6 +56,7 @@ export function mergeProgress(local: ProgressData, remote: ProgressData): Progre
     lecturesRead: unionEarliest(local.lecturesRead, remote.lecturesRead),
     extraUnlocked: unionEarliest(local.extraUnlocked, remote.extraUnlocked),
     mistakes,
+    mistakesCleared,
     theme: local.theme,
   };
 }

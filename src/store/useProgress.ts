@@ -16,6 +16,7 @@ export { localDate };
  *   lectures_read(lesson_id, read_at)
  *   extra_unlocked(lesson_id, unlocked_at)
  *   mistakes(question_id, misses, correct_streak, last_missed_at)
+ *   mistakes_cleared(question_id, cleared_at)
  * To move to Supabase/PostgreSQL, replace the `persist` storage below with an
  * adapter that reads and writes these rows; the components do not need to change.
  */
@@ -32,6 +33,11 @@ export interface ProgressData {
   /** lessonId -> ISO time Extra practice was opened by a Practice 1 with two or more mistakes. */
   extraUnlocked: Record<string, string>;
   mistakes: Record<string, MistakeEntry>;
+  /**
+   * questionId -> ISO time its mistake was last cleared in Review. Kept so that merging with an older copy (another
+   * device, the profile) does not bring the mistake back; a miss after that time opens it again.
+   */
+  mistakesCleared: Record<string, string>;
   theme: 'dark' | 'light';
 }
 
@@ -57,8 +63,15 @@ const initial: ProgressData = {
   lecturesRead: {},
   extraUnlocked: {},
   mistakes: {},
+  mistakesCleared: {},
   theme: 'dark',
 };
+
+/** The synced part of a new learner's progress (everything but the theme). */
+export function emptyProgress(): Omit<ProgressData, 'theme'> {
+  const { theme: _theme, ...rest } = initial;
+  return rest;
+}
 
 const yesterday = () => addDays(localDate(), -1);
 
@@ -85,7 +98,9 @@ export function upgradeSplitLessons(d: ProgressData): ProgressData {
   }
   const mistakes: Record<string, MistakeEntry> = {};
   for (const [id, m] of Object.entries(d.mistakes)) mistakes[RENAMED_QUESTIONS[id] ?? id] = m;
-  return { ...d, completedNodes, lecturesRead, extraUnlocked, mistakes };
+  const mistakesCleared: Record<string, string> = {};
+  for (const [id, t] of Object.entries(d.mistakesCleared)) mistakesCleared[RENAMED_QUESTIONS[id] ?? id] = t;
+  return { ...d, completedNodes, lecturesRead, extraUnlocked, mistakes, mistakesCleared };
 }
 
 /**
@@ -93,36 +108,47 @@ export function upgradeSplitLessons(d: ProgressData): ProgressData {
  * upgrades data saved before the lesson split (no `schema`, or below 4) like saved progress.
  */
 export function cleanProgress(data: ProgressData & { schema?: number }): ProgressData {
-  const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = data;
-  const clean = { ...initial, ...withStreakHistory({ streakCount: streakCount ?? 0, lastActiveDate: lastActiveDate ?? null, activeDays, longestStreak }), completedNodes: completedNodes ?? {}, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes: mistakes ?? {}, theme: theme ?? 'dark' };
+  const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, mistakesCleared, theme } = data;
+  const clean = { ...initial, ...withStreakHistory({ streakCount: streakCount ?? 0, lastActiveDate: lastActiveDate ?? null, activeDays, longestStreak }), completedNodes: completedNodes ?? {}, lecturesRead: lecturesRead ?? {}, extraUnlocked: extraUnlocked ?? {}, mistakes: mistakes ?? {}, mistakesCleared: mistakesCleared ?? {}, theme: theme ?? 'dark' };
   return (data.schema ?? 3) < 4 ? upgradeSplitLessons(clean) : clean;
 }
 
 /** Correct answers in a row (in Review) needed to clear a mistake. */
 export const REVIEW_CLEAR_STREAK = 2;
 
+/**
+ * The mistake queue after one answer: a miss opens (or renews) the question's mistake; in Review, correct answers
+ * count towards clearing it, and clearing records when, so that a merge with an older copy cannot reopen it.
+ */
+export function answered(
+  s: Pick<ProgressData, 'mistakes' | 'mistakesCleared'>,
+  questionId: string,
+  correct: boolean,
+  inReview: boolean,
+  seed?: number,
+  now = new Date().toISOString(),
+): Pick<ProgressData, 'mistakes' | 'mistakesCleared'> {
+  const mistakes = { ...s.mistakes };
+  const entry = mistakes[questionId];
+  if (!correct) {
+    mistakes[questionId] = { misses: (entry?.misses ?? 0) + 1, correctStreak: 0, lastMissedAt: now, ...(seed !== undefined && { seed }) };
+    return { mistakes, mistakesCleared: s.mistakesCleared };
+  }
+  if (!entry || !inReview) return { mistakes: s.mistakes, mistakesCleared: s.mistakesCleared };
+  if (entry.correctStreak + 1 < REVIEW_CLEAR_STREAK) {
+    mistakes[questionId] = { ...entry, correctStreak: entry.correctStreak + 1 };
+    return { mistakes, mistakesCleared: s.mistakesCleared };
+  }
+  delete mistakes[questionId];
+  return { mistakes, mistakesCleared: { ...s.mistakesCleared, [questionId]: now } };
+}
+
 export const useProgress = create<ProgressData & ProgressActions>()(
   persist(
     (set, get) => ({
       ...initial,
 
-      recordAnswer: (questionId, correct, inReview, seed) =>
-        set((s) => {
-          const mistakes = { ...s.mistakes };
-          const entry = mistakes[questionId];
-          if (!correct) {
-            mistakes[questionId] = {
-              misses: (entry?.misses ?? 0) + 1,
-              correctStreak: 0,
-              lastMissedAt: new Date().toISOString(),
-              ...(seed !== undefined && { seed }),
-            };
-          } else if (entry && inReview) {
-            if (entry.correctStreak + 1 >= REVIEW_CLEAR_STREAK) delete mistakes[questionId];
-            else mistakes[questionId] = { ...entry, correctStreak: entry.correctStreak + 1 };
-          }
-          return { mistakes };
-        }),
+      recordAnswer: (questionId, correct, inReview, seed) => set((s) => answered(s, questionId, correct, inReview, seed)),
 
       completeNode: (key, correct, total) =>
         set((s) => {
@@ -193,8 +219,8 @@ export function currentStreak(s: Pick<ProgressData, 'streakCount' | 'lastActiveD
 export const PROGRESS_SCHEMA = 5;
 
 export function exportProgress(): ProgressData & { schema: number } {
-  const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, theme } = useProgress.getState();
-  return { schema: PROGRESS_SCHEMA, streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, theme };
+  const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, mistakesCleared, theme } = useProgress.getState();
+  return { schema: PROGRESS_SCHEMA, streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, mistakesCleared, theme };
 }
 
 export function isProgressData(x: unknown): x is ProgressData {

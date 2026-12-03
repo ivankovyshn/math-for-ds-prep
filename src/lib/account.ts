@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { FIREBASE_CONFIG } from '../firebase.config.ts';
+import { markReplacedIn, readFlagIn } from './syncFlag.ts';
 
 /**
  * Sign-in with Google keeps progress in the learner's profile (Firestore) as well as in this browser. Everything
@@ -36,21 +37,11 @@ export const useAccount = create<AccountState>(() => ({
   error: null,
 }));
 
-/** This browser's sync bookkeeping: whose profile it syncs with, and whether it has changes not saved there yet. */
-const FLAG_KEY = 'mathds-account';
-export interface SyncFlag {
-  uid: string;
-  dirty: boolean;
-}
-export function readFlag(): SyncFlag | null {
-  try {
-    const f = JSON.parse(localStorage.getItem(FLAG_KEY) ?? 'null') as SyncFlag | null;
-    return f && typeof f.uid === 'string' ? f : null;
-  } catch {
-    return null;
-  }
-}
-export const writeFlag = (f: SyncFlag | null) => (f ? localStorage.setItem(FLAG_KEY, JSON.stringify(f)) : localStorage.removeItem(FLAG_KEY));
+/** This browser's sync bookkeeping (see syncFlag.ts): present while signed in. */
+export const readFlag = () => readFlagIn(localStorage);
+
+/** Call right before a reset or an import replaces the progress (see markReplacedIn). */
+export const markReplaced = () => markReplacedIn(localStorage);
 
 type Cloud = typeof import('./cloud.ts');
 let cloud: Promise<Cloud> | null = null;

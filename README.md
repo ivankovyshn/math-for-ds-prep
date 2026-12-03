@@ -103,19 +103,32 @@ Runs entirely in the browser. No account, no server, no API keys.
 ## Sign-in and sync (Firebase)
 
 Sign-in uses Firebase Authentication (Google) and keeps one Cloud Firestore document per learner,
-`progress/{uid}` = `{ json, schema, updatedAt }`. The config is `FIREBASE_CONFIG` in `src/firebase.config.ts`
+`progress/{uid}` = `{ json, schema, epoch, updatedAt }`. The config is `FIREBASE_CONFIG` in `src/firebase.config.ts`
 (public by design; `null` hides sign-in). The rules are in `firestore.rules`: paste them in the Firebase console
 (Firestore Database → Rules → Publish) whenever they change. New sites need their domain added under
 Authentication → Settings → Authorized domains.
 
 - The Firebase code (`src/lib/cloud.ts`) is a separate chunk, fetched only when Settings opens or a learner who
   signed in before comes back (`src/lib/account.ts`), so the course stays as light for everyone else.
-- The browser stays the working copy and works offline. A change is saved to the profile 1.5 s later (and again
-  when the connection returns). When the page opens or comes back into view, the profile copy is fetched: with no
-  unsaved changes here the browser takes it; with unsaved changes (the first sign-in on a device, or work done
-  offline) the two are merged by `mergeProgress` (`src/lib/mergeProgress.ts`): nothing earned on either side is lost.
-- The theme stays per device; tester unlocks are not synced. Signing out keeps the progress in the browser;
-  "Delete the copy in your profile" removes the Firestore document and signs out.
+- The sync itself is `src/lib/sync.ts`, apart from Firebase; `cloud.ts` runs it with Firestore and the progress
+  store. Every sync is one Firestore transaction: read the profile copy, decide, write. The browser stays the
+  working copy and works offline. A change is saved 1.5 s later (and again when the connection returns), merged by
+  `mergeProgress` (`src/lib/mergeProgress.ts`) with whatever another device saved meanwhile, so two devices used at
+  the same time both keep their work. When the page opens or comes back into view, the profile copy is fetched
+  and taken (merged, if this browser has unsaved changes).
+- A mistake cleared in Review is remembered with its time (`mistakesCleared`), so an older copy of it on another
+  device or in the profile does not reopen it; a new miss does.
+- A reset or an import replaces the profile copy as a whole and raises its `epoch`; other devices then take the new
+  copy as it is, without merging their old progress back in.
+- The browser remembers whose progress it holds (`src/lib/syncFlag.ts`). On a shared browser, when another account
+  signs in, the progress here is put aside for its owner (it comes back when they sign in here again) and the new
+  account starts from its own. A guest's progress (never signed in) goes into the first account that signs in.
+- The theme stays per device; tester unlocks are not synced. Signing out keeps the progress in the browser.
+  "Delete the copy in your profile" removes the Firestore document and signs out; another device signed in to
+  the same profile notices the copy is gone at its next sync and signs out too, instead of saving it again.
+- `npm run test:sync` (part of `npm run verify`) runs these rules with an in-memory document and several
+  clients (`scripts/sync-test.mjs`): parallel lessons, a change during a save, account switch, a guest's
+  progress, a mistake fixed offline, deletion from a second device, a reset, and the older bookkeeping.
 
 ## Run it locally
 

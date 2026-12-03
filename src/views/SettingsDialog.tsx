@@ -5,7 +5,7 @@ import { exportProgress, isProgressData, useProgress } from '../store/useProgres
 import { Button, ButtonLink, IconButton } from '../components/ui.tsx';
 import { SUPPORT_URL } from '../components/Support.tsx';
 import { AccountSection } from '../components/Account.tsx';
-import { useAccount } from '../lib/account.ts';
+import { markReplaced, useAccount } from '../lib/account.ts';
 import { TESTER_UNLOCK, useTesterUnlocks } from '../tester.ts'; // TESTER
 import { useDialogFocus } from '../lib/useDialogFocus.ts';
 
@@ -34,7 +34,9 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
     try {
       const data: unknown = JSON.parse(await file.text());
       if (!isProgressData(data)) throw new Error('wrong format');
-      if (!window.confirm('Replace the progress in this browser with the imported file?')) return;
+      const where = signedIn ? 'here and in your profile (so on every device you sign in on)' : 'in this browser';
+      if (!window.confirm(`Replace the progress ${where} with the imported file?`)) return;
+      markReplaced();
       useProgress.getState().importData(data);
       setMessage('Progress imported.');
     } catch {
@@ -47,6 +49,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   const reset = () => {
     const where = signedIn ? ' here and in your profile, so on every device you sign in on' : '';
     if (window.confirm(`Delete all progress (streak, completed lessons, mistakes)${where}? This cannot be undone.`)) {
+      markReplaced();
       useProgress.getState().reset();
       useTesterUnlocks.getState().relockAll(); // TESTER
       setMessage('Progress reset.');
