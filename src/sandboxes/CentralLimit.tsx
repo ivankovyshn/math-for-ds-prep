@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Action, Chip, COL, curvePath, Figure, num, SandboxCard, Slider, useNarrow, type Goal } from './kit.tsx';
+import { Action, Chip, COL, curvePath, Figure, num, SandboxCard, Slider, useNarrow, useSettled, type Goal } from './kit.tsx';
 
 /** The central limit theorem by simulation: the mean of n draws, repeated 3,000 times, against N(μ, σ²/n). */
 const SIZES = [1, 2, 5, 10, 20, 40];
@@ -21,9 +21,12 @@ export default function CentralLimit() {
   const n = SIZES[sizeIdx];
   const D = SOURCES[src];
 
+  // A size counts as seen once the slider rests on it, not when it is swept past.
+  const settled = useSettled(`${src} ${n}`);
   useEffect(() => {
+    if (settled !== `${src} ${n}`) return;
     setSeen((s) => (s[src].includes(n) ? s : { ...s, [src]: [...s[src], n] }));
-  }, [src, n]);
+  }, [settled, src, n]);
 
   const bins = narrow ? 30 : 40;
   const width = (D.hi - D.lo) / bins;

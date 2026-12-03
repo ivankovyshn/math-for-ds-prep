@@ -34,6 +34,60 @@ export const factor = (v: number, d = 2) => (v < 0 ? `(${num(v, d)})` : num(v, d
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
+/** A seeded random number generator (mulberry32): the same seed gives the same cloud of points on every visit. */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A standard normal draw (Box–Muller). */
+export function gauss(r: () => number = Math.random): number {
+  let u = 0;
+  let v = 0;
+  while (!u) u = r();
+  while (!v) v = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/** The standard normal distribution function Φ(z), accurate to about 10⁻⁷. */
+export function Phi(z: number): number {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989423 * Math.exp((-z * z) / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+/** The closed region between the x-axis and f over [x0, x1], for shading an area. */
+export function areaPath(f: (x: number) => number, x0: number, x1: number, X: (x: number) => number, Y: (y: number) => number, steps = 120): string {
+  if (x1 <= x0) return '';
+  let d = `M${X(x0).toFixed(1)} ${Y(0).toFixed(1)}`;
+  for (let i = 0; i <= steps; i++) {
+    const x = x0 + ((x1 - x0) * i) / steps;
+    d += `L${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`;
+  }
+  return `${d}L${X(x1).toFixed(1)} ${Y(0).toFixed(1)}Z`;
+}
+
+/**
+ * The value once it has stayed the same for `ms`; undefined while it is still changing. A value that is only passed
+ * on the way somewhere else (a slider swept from end to end) never settles.
+ */
+export function useSettled<T>(value: T, ms = 500): T | undefined {
+  const [settled, setSettled] = useState<T | undefined>(undefined);
+  useEffect(() => {
+    setSettled(undefined);
+    const id = window.setTimeout(() => setSettled(value), ms);
+    return () => window.clearTimeout(id);
+  }, [value, ms]);
+  return settled;
+}
+
 /** An SVG path through f over [x0, x1]; breaks where f is undefined or leaves the drawing. */
 export function curvePath(f: (x: number) => number, x0: number, x1: number, X: (x: number) => number, Y: (y: number) => number, steps = 240): string {
   let d = '';
@@ -175,13 +229,34 @@ export function Pill({ tone, children }: { tone: 'ok' | 'mid' | 'bad'; children:
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold ${look}`}>{children}</span>;
 }
 
+/** How long a goal must stay met before it is ticked: sweeping a slider past the answer does not count. */
+const HOLD_MS = 500;
+
 /** The card around one sandbox, in the look of the lecture's other boxes. */
 export function SandboxCard(p: { hint: string; actions?: ReactNode; chips?: ReactNode; figure: ReactNode; sliders?: ReactNode; readout: ReactNode; goals: Goal[] }) {
   const [done, setDone] = useState<string[]>([]);
+  const timers = useRef(new Map<string, number>());
   const newly = p.goals.filter((g) => g.met && !done.includes(g.id)).map((g) => g.id).join(' ');
   useEffect(() => {
-    if (newly) setDone((d) => [...d, ...newly.split(' ')]);
+    const ids = newly ? newly.split(' ') : [];
+    for (const [id, timer] of timers.current) {
+      if (ids.includes(id)) continue;
+      window.clearTimeout(timer);
+      timers.current.delete(id);
+    }
+    for (const id of ids) {
+      if (timers.current.has(id)) continue;
+      const tick = () => {
+        timers.current.delete(id);
+        setDone((d) => (d.includes(id) ? d : [...d, id]));
+      };
+      timers.current.set(id, window.setTimeout(tick, HOLD_MS));
+    }
   }, [newly]);
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((timer) => window.clearTimeout(timer));
+  }, []);
 
   return (
     <section className="space-y-3.5 rounded-2xl border-2 border-b-4 border-line bg-surface p-3.5 sm:p-4">
