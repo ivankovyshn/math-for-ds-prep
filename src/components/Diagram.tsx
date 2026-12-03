@@ -164,62 +164,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     ),
   },
 
-  gridTransform: {
-    title: 'The standard grid on the left; on the right the same grid after the matrix A with columns (2, 1) and (-1, 1): the columns of A are where e1 and e2 land',
-    viewBox: '0 0 340 180',
-    body: () => {
-      const L = plane(78, 95, 22);
-      const R = plane(258, 95, 22);
-      return (
-        <>
-          <defs>
-            <clipPath id="clip-gl">
-              <rect x={8} y={12} width={140} height={160} rx={10} />
-            </clipPath>
-            <clipPath id="clip-gr">
-              <rect x={190} y={12} width={140} height={160} rx={10} />
-            </clipPath>
-          </defs>
-          <SkewGrid p={L} a={[1, 0]} b={[0, 1]} n={4} clipId="clip-gl" />
-          <SkewGrid p={R} a={[2, 1]} b={[-1, 1]} n={4} clipId="clip-gr" />
-          <path d={`M${L(0, 0)} L${L(1, 0)} L${L(1, 1)} L${L(0, 1)} Z`} fill={YELLOW} fillOpacity={0.3} />
-          <path d={`M${R(0, 0)} L${R(2, 1)} L${R(1, 2)} L${R(-1, 1)} Z`} fill={YELLOW} fillOpacity={0.3} />
-          <Arrow from={L(0, 0)} to={L(1, 0)} color={GREEN} width={3} />
-          <Arrow from={L(0, 0)} to={L(0, 1)} color={BLUE} width={3} />
-          <Arrow from={R(0, 0)} to={R(2, 1)} color={GREEN} width={3} />
-          <Arrow from={R(0, 0)} to={R(-1, 1)} color={BLUE} width={3} />
-          <Text at={L(1, 0)} dx={4} dy={18} color={GREEN}>e₁</Text>
-          <Text at={L(0, 1)} dx={-14} dy={-2} color={BLUE}>e₂</Text>
-          <Text at={R(2, 1)} dx={10} dy={-6} color={GREEN}>Ae₁</Text>
-          <Text at={R(-1, 1)} dx={-14} dy={-6} color={BLUE}>Ae₂</Text>
-          <Arrow from={[150, 95]} to={[186, 95]} width={2} />
-          <text x={168} y={86} {...label}>A</text>
-        </>
-      );
-    },
-  },
-
-  detArea: {
-    title: 'The unit square and its image: the parallelogram spanned by the columns (3, 1) and (1, 2) of A, with area |det A| = 5',
-    viewBox: '0 0 300 210',
-    body: () => {
-      const p = plane(40, 185, 40);
-      return (
-        <>
-          <Axes o={p(0, 0)} x0={15} x1={290} y0={12} y1={200} />
-          <path d={`M${p(0, 0)} L${p(3, 1)} L${p(4, 3)} L${p(1, 2)} Z`} fill={YELLOW} fillOpacity={0.3} stroke={YELLOW} strokeWidth={1.6} />
-          <path d={`M${p(0, 0)} L${p(1, 0)} L${p(1, 1)} L${p(0, 1)} Z`} {...dashed} fill="currentColor" fillOpacity={0.12} />
-          <Arrow from={p(0, 0)} to={p(3, 1)} color={GREEN} width={3} />
-          <Arrow from={p(0, 0)} to={p(1, 2)} color={BLUE} width={3} />
-          <Text at={p(0.5, 0.5)} dy={5} style={caption}>1</Text>
-          <Text at={p(2, 1.5)} dy={5} style={{ ...caption, fontSize: 14 }}>area 5</Text>
-          <Text at={p(3, 1)} dx={14} dy={14} color={GREEN}>Ae₁</Text>
-          <Text at={p(1, 2)} dx={-16} dy={-4} color={BLUE}>Ae₂</Text>
-        </>
-      );
-    },
-  },
-
   inverseUndo: {
     title: 'A takes the unit square to a parallelogram; the inverse matrix takes the parallelogram back to the unit square',
     viewBox: '0 0 340 150',
@@ -283,28 +227,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
           <Text at={p(3.2, 3)} dx={20} color={GREEN} style={caption}>2b₂</Text>
           <Text at={p(4, 5)} dx={14} dy={4} color={YELLOW}>v</Text>
           <Dot at={p(0, 0)} />
-        </>
-      );
-    },
-  },
-
-  eigen: {
-    title: 'For A with rows (2, 1) and (1, 2): v = (1, 1) is stretched to Av = 3v along its own line, while w = (1, 0) is turned to Aw = (2, 1) off its line',
-    viewBox: '0 0 300 210',
-    body: () => {
-      const p = plane(45, 180, 40);
-      return (
-        <>
-          <Axes o={p(0, 0)} x0={15} x1={290} y0={12} y1={200} />
-          <line x1={p(-0.5, -0.5)[0]} y1={p(-0.5, -0.5)[1]} x2={p(3.9, 3.9)[0]} y2={p(3.9, 3.9)[1]} {...dashed} />
-          <Arrow from={p(0, 0)} to={p(3, 3)} color={BLUE} width={6} opacity={0.4} />
-          <Arrow from={p(0, 0)} to={p(1, 1)} color={BLUE} width={3} />
-          <Arrow from={p(0, 0)} to={p(2, 1)} color={RED} width={3} opacity={0.75} />
-          <Arrow from={p(0, 0)} to={p(1, 0)} color={GREEN} width={3} />
-          <Text at={p(1, 1)} dx={-14} dy={-2} color={BLUE}>v</Text>
-          <Text at={p(3, 3)} dx={-30} color={BLUE} style={caption}>Av = 3v</Text>
-          <Text at={p(1, 0)} dy={20} color={GREEN}>w</Text>
-          <Text at={p(2, 1)} dx={22} dy={4} color={RED}>Aw</Text>
         </>
       );
     },
@@ -457,91 +379,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     },
   },
 
-  tangent: {
-    title: 'A curve with a point a on it: two secant lines through a and points further right, and the tangent line at a that the secants approach',
-    viewBox: '0 0 300 210',
-    body: () => {
-      const p = plane(30, 190, 40);
-      const f = (x: number) => 0.1 * x * x + 0.5;
-      const a = 2.5;
-      const curve = Array.from({ length: 61 }, (_, i) => p(0.2 + i * 0.105, f(0.2 + i * 0.105)).join(',')).join(' ');
-      const line = (x0: number, x1: number, slope: number) => [p(x0, f(a) + slope * (x0 - a)), p(x1, f(a) + slope * (x1 - a))];
-      const sec = (b: number) => line(0.6, b + 0.6, (f(b) - f(a)) / (b - a));
-      const tan = line(0.4, 6.2, 0.2 * a);
-      return (
-        <>
-          <Axes o={p(0, 0)} x0={15} x1={290} y0={10} y1={200} />
-          <polyline points={curve} {...thin} strokeWidth={2.2} />
-          {[5.5, 4].map((b, i) => (
-            <g key={b}>
-              <line x1={sec(b)[0][0]} y1={sec(b)[0][1]} x2={sec(b)[1][0]} y2={sec(b)[1][1]} stroke={YELLOW} strokeWidth={1.8} strokeDasharray="6 4" opacity={i ? 0.85 : 0.5} />
-              <Dot at={p(b, f(b))} color={YELLOW} />
-            </g>
-          ))}
-          <line x1={tan[0][0]} y1={tan[0][1]} x2={tan[1][0]} y2={tan[1][1]} stroke={BLUE} strokeWidth={2.8} />
-          <Dot at={p(a, f(a))} color={GREEN} />
-          <Text at={p(a, f(a))} dx={4} dy={22} color={GREEN}>a</Text>
-          <Text at={p(5.5, f(5.5))} dx={-30} dy={-6} color={YELLOW} style={caption}>secant</Text>
-          <Text at={tan[1]} dx={-22} dy={22} color={BLUE} style={caption}>tangent</Text>
-          <Text at={p(6.2, f(6.2))} dx={-6} dy={-10}>f</Text>
-        </>
-      );
-    },
-  },
-
-  taylor: {
-    title: 'The graph of sin x with its Taylor polynomials T1(x) = x and T3(x) = x − x³/6 around 0; T3 stays close to sin x over a wider range',
-    viewBox: '0 0 320 200',
-    body: () => {
-      const p = plane(160, 100, 36);
-      const path = (f: (x: number) => number, lo: number, hi: number) =>
-        Array.from({ length: 121 }, (_, i) => lo + ((hi - lo) * i) / 120)
-          .map((x) => [x, f(x)] as const)
-          .filter(([, y]) => Math.abs(y) < 2.6)
-          .map(([x, y]) => p(x, y).join(','))
-          .join(' ');
-      return (
-        <>
-          <Axes o={p(0, 0)} x0={10} x1={310} y0={8} y1={192} />
-          <polyline points={path(Math.sin, -4.1, 4.1)} {...thin} strokeWidth={2.4} />
-          <polyline points={path((x) => x, -2.6, 2.6)} fill="none" stroke={YELLOW} strokeWidth={2} strokeDasharray="6 4" />
-          <polyline points={path((x) => x - x ** 3 / 6, -4.1, 4.1)} fill="none" stroke={BLUE} strokeWidth={2.2} />
-          <Text at={p(2.3, 2.3)} dx={18} dy={6} color={YELLOW} style={caption}>T₁</Text>
-          <Text at={p(3.6, -0.9)} dx={-6} dy={22} color={BLUE} style={caption}>T₃</Text>
-          <Text at={p(-2.9, -0.55)} dy={22} style={caption}>sin x</Text>
-        </>
-      );
-    },
-  },
-
-  riemann: {
-    title: 'An increasing curve over an interval split into five strips; each rectangle takes its height from the left end of its strip, so the rectangles stay under the curve',
-    viewBox: '0 0 300 200',
-    body: () => {
-      const p = plane(30, 180, 42);
-      const f = (x: number) => 0.11 * x * x + 0.5;
-      const [a, b, n] = [0.5, 5.5, 5];
-      const w = (b - a) / n;
-      const curve = Array.from({ length: 61 }, (_, i) => p(0.2 + i * 0.095, f(0.2 + i * 0.095)).join(',')).join(' ');
-      return (
-        <>
-          <Axes o={p(0, 0)} x0={12} x1={292} y0={8} y1={192} />
-          {Array.from({ length: n }, (_, i) => {
-            const x = a + i * w;
-            const [x0, y0] = p(x, f(x));
-            const [x1, y1] = p(x + w, 0);
-            return <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={BLUE} fillOpacity={0.22} stroke={BLUE} strokeWidth={1.4} />;
-          })}
-          <polyline points={curve} {...thin} strokeWidth={2.4} />
-          <Text at={p(a, 0)} dy={16} style={caption}>a</Text>
-          <Text at={p(b, 0)} dy={16} style={caption}>b</Text>
-          <Text at={p(5.9, f(5.9))} dx={-4} dy={-10}>f</Text>
-          <Text at={p(a + 2.5 * w, 0)} dy={16} color={BLUE} style={caption}>Δx</Text>
-        </>
-      );
-    },
-  },
-
   contours: {
     title: 'Level curves of f(x, y) = x² + 2y² are nested ellipses; at a point on one of them the gradient arrow points outward, perpendicular to the curve, and minus the gradient points inward',
     viewBox: '0 0 300 200',
@@ -671,37 +508,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     },
   },
 
-  normal: {
-    title: 'A normal bell curve with the band within one standard deviation of the mean shaded darker (about 68%) and the band within two standard deviations shaded lighter (about 95%)',
-    viewBox: '0 0 320 190',
-    body: () => {
-      const [cx, base, ux, uy] = [160, 160, 40, 300];
-      const f = (z: number) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
-      const pt = (z: number): Pt => [cx + ux * z, base - uy * f(z)];
-      const area = (a: number, b: number) => {
-        const zs = Array.from({ length: 41 }, (_, i) => a + ((b - a) * i) / 40);
-        return `M${cx + ux * a},${base} ${zs.map((z) => `L${pt(z).join(',')}`).join(' ')} L${cx + ux * b},${base} Z`;
-      };
-      const curve = Array.from({ length: 141 }, (_, i) => pt(-3.5 + i * 0.05).join(',')).join(' ');
-      return (
-        <>
-          <path d={area(-2, 2)} fill={BLUE} fillOpacity={0.15} />
-          <path d={area(-1, 1)} fill={BLUE} fillOpacity={0.3} />
-          <line x1={10} y1={base} x2={310} y2={base} {...thin} opacity={0.5} />
-          <polyline points={curve} {...thin} strokeWidth={2.2} />
-          {[-2, -1, 0, 1, 2].map((z) => (
-            <g key={z}>
-              <line x1={cx + ux * z} y1={base} x2={cx + ux * z} y2={base + 5} {...thin} />
-              <Text at={[cx + ux * z, base]} dy={18} style={caption}>{z === 0 ? 'μ' : `μ${z > 0 ? '+' : '−'}${Math.abs(z) === 1 ? '' : Math.abs(z)}σ`}</Text>
-            </g>
-          ))}
-          <Text at={[cx, base - 40]} color={BLUE} style={caption}>68%</Text>
-          <Text at={[cx + ux * 1.5, base - 10]} color={BLUE} style={caption}>95%</Text>
-        </>
-      );
-    },
-  },
-
   scatterCorr: {
     title: 'Three scatter plots: points rising along a line (correlation about +0.9), a round cloud with no trend (about 0), and points falling along a line (about −0.9)',
     viewBox: '0 0 330 140',
@@ -763,35 +569,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     },
   },
 
-  projection: {
-    title: 'The vector b, its projection p onto the line through a, and the error e = b − p, which meets the line at a right angle',
-    viewBox: '0 0 300 200',
-    body: () => {
-      const p = plane(40, 172, 40);
-      const P: Pt = [2.8, 1.4];
-      const B: Pt = [2, 3];
-      const s = 0.22;
-      const ua: Pt = [2 / Math.sqrt(5), 1 / Math.sqrt(5)];
-      const ue: Pt = [-1 / Math.sqrt(5), 2 / Math.sqrt(5)];
-      const corner = [p(P[0] + s * ua[0] * -1, P[1] + s * ua[1] * -1), p(P[0] - s * ua[0] + s * ue[0], P[1] - s * ua[1] + s * ue[1]), p(P[0] + s * ue[0], P[1] + s * ue[1])];
-      return (
-        <>
-          <line x1={p(-0.6, -0.3)[0]} y1={p(-0.6, -0.3)[1]} x2={p(6.2, 3.1)[0]} y2={p(6.2, 3.1)[1]} {...dashed} />
-          <Arrow from={p(0, 0)} to={p(...P)} color={BLUE} width={6} opacity={0.45} />
-          <Arrow from={p(0, 0)} to={p(1.5, 0.75)} color={GREEN} width={2.6} />
-          <Arrow from={p(0, 0)} to={p(...B)} color={YELLOW} width={2.8} />
-          <line x1={p(...P)[0]} y1={p(...P)[1]} x2={p(...B)[0]} y2={p(...B)[1]} stroke={RED} strokeWidth={2.4} strokeDasharray="6 4" />
-          <polyline points={corner.map((q) => q.join(',')).join(' ')} {...thin} strokeWidth={1.4} />
-          <Text at={p(1.5, 0.75)} dx={6} dy={20} color={GREEN}>a</Text>
-          <Text at={p(...B)} dx={-12} dy={-4} color={YELLOW}>b</Text>
-          <Text at={p(...P)} dx={14} dy={18} color={BLUE}>p</Text>
-          <Text at={p(2.4, 2.2)} dx={16} color={RED}>e</Text>
-          <Dot at={p(0, 0)} />
-        </>
-      );
-    },
-  },
-
   spectral: {
     title: 'A symmetric matrix maps the unit circle to an ellipse whose axes point along its orthogonal eigenvectors q1 and q2, stretched by λ1 = 3 and λ2 = 1',
     viewBox: '0 0 300 220',
@@ -836,34 +613,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
           <Arrow from={R} to={at(R, 26, 145)} color={GREEN} width={2.8} />
           <Text at={at(R, 72, 55)} dx={22} dy={10} color={BLUE} style={caption}>σ₁u₁</Text>
           <Text at={at(R, 26, 145)} dx={-20} dy={-4} color={GREEN} style={caption}>σ₂u₂</Text>
-        </>
-      );
-    },
-  },
-
-  pca: {
-    title: 'A cloud of centred data points stretched along one direction: PC1 points along the spread, PC2 is perpendicular and short',
-    viewBox: '0 0 300 200',
-    body: () => {
-      const c: Pt = [150, 100];
-      const unit = 48;
-      const u: Pt = [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)];
-      const w: Pt = [-u[1], u[0]];
-      const at = (t: number, s: number): Pt => [c[0] + unit * (t * u[0] + s * w[0]), c[1] - unit * (t * u[1] + s * w[1])];
-      // An evenly filled ellipse (golden-angle spiral), long along PC1 and short along PC2.
-      const pts = Array.from({ length: 36 }, (_, i) => {
-        const rad = Math.sqrt((i + 0.5) / 36);
-        const ang = i * 2.39996;
-        return at(2.05 * rad * Math.cos(ang), 0.6 * rad * Math.sin(ang));
-      });
-      return (
-        <>
-          <Axes o={c} x0={15} x1={285} y0={10} y1={190} />
-          {pts.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={3} fill="currentColor" opacity={0.45} />)}
-          <Arrow from={c} to={at(2.2, 0)} color={BLUE} width={3.2} />
-          <Arrow from={c} to={at(0, 0.75)} color={GREEN} width={3.2} />
-          <Text at={at(2.2, 0)} dx={4} dy={-12} color={BLUE} style={caption}>PC1</Text>
-          <Text at={at(0, 0.75)} dx={-18} dy={-4} color={GREEN} style={caption}>PC2</Text>
         </>
       );
     },
@@ -923,33 +672,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     },
   },
 
-  ciCoverage: {
-    title: 'Twenty 95% confidence intervals from twenty samples, drawn as horizontal bars around a vertical line at the true mean. Nineteen cross the line; one, in red, misses it',
-    viewBox: '0 0 320 222',
-    body: () => {
-      const zs = [0.3, -1.1, 0.8, -0.4, 1.5, -0.9, 0.1, 2.3, -1.6, 0.6, -0.2, 1.2, -1.4, 0.5, -0.7, 1.8, -0.1, 0.9, -1.3, 0.4];
-      const [cx, unit, y0, dy] = [160, 30, 34, 8.4];
-      return (
-        <>
-          <line x1={cx} y1={22} x2={cx} y2={y0 + dy * 19 + 10} stroke={GREEN} strokeWidth={1.6} />
-          <Text at={[cx, 18]} dy={0} color={GREEN} style={caption}>μ</Text>
-          {zs.map((z, i) => {
-            const miss = Math.abs(z) > 1.96;
-            const y = y0 + i * dy;
-            const c = cx + unit * z;
-            return (
-              <g key={i}>
-                <line x1={c - unit * 1.96} y1={y} x2={c + unit * 1.96} y2={y} stroke={miss ? RED : BLUE} strokeWidth={2} opacity={miss ? 1 : 0.75} />
-                <circle cx={c} cy={y} r={2.4} fill={miss ? RED : BLUE} />
-              </g>
-            );
-          })}
-          <Text at={[cx, y0 + dy * 19]} dy={26} style={caption}>19 of 20 intervals cover μ</Text>
-        </>
-      );
-    },
-  },
-
   pValue: {
     title: 'The null distribution of the test statistic, a standard normal curve. The observed value z = 2.1 is marked, and both tails beyond −2.1 and +2.1 are shaded: their total area is the two-sided p-value',
     viewBox: '0 0 320 190',
@@ -981,34 +703,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     },
   },
 
-  regression: {
-    title: 'A scatter of data points with the least-squares line through them; dashed vertical segments show the residuals, the vertical distances from each point to the line',
-    viewBox: '0 0 300 200',
-    body: () => {
-      const data: Pt[] = [[1, 1.6], [2, 3.4], [3, 2.6], [4, 5.2], [5, 4.1], [6, 6.3], [7, 5.6], [8, 7.9]];
-      const n = data.length;
-      const mx = data.reduce((s, [x]) => s + x, 0) / n;
-      const my = data.reduce((s, [, y]) => s + y, 0) / n;
-      const b1 = data.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / data.reduce((s, [x]) => s + (x - mx) ** 2, 0);
-      const b0 = my - b1 * mx;
-      const at = (x: number, y: number): Pt => [30 + 30 * x, 185 - 21 * y];
-      return (
-        <>
-          <Axes o={at(0, 0)} x0={20} x1={290} y0={10} y1={190} />
-          <line x1={at(0.3, b0 + b1 * 0.3)[0]} y1={at(0.3, b0 + b1 * 0.3)[1]} x2={at(8.6, b0 + b1 * 8.6)[0]} y2={at(8.6, b0 + b1 * 8.6)[1]} stroke={BLUE} strokeWidth={2.4} />
-          {data.map(([x, y]) => (
-            <g key={x}>
-              <line x1={at(x, y)[0]} y1={at(x, y)[1]} x2={at(x, b0 + b1 * x)[0]} y2={at(x, b0 + b1 * x)[1]} stroke={RED} strokeWidth={1.4} strokeDasharray="3 3" />
-              <circle cx={at(x, y)[0]} cy={at(x, y)[1]} r={3.4} fill="currentColor" />
-            </g>
-          ))}
-          <Text at={at(5.4, b0 + b1 * 8.6)} dy={-4} color={BLUE} style={caption}>ŷ = β₀ + β₁x</Text>
-          <Text at={at(4, 5.2)} dx={-34} dy={-6} color={RED} style={caption}>residual</Text>
-        </>
-      );
-    },
-  },
-
   convexity: {
     title: 'Left: a bowl-shaped convex function with a chord lying above the graph. Right: a function with two valleys; the chord joining the valley floors passes below the hump between them',
     viewBox: '0 0 330 160',
@@ -1034,74 +728,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
               </g>
             );
           })}
-        </>
-      );
-    },
-  },
-
-  stepSizes: {
-    title: 'Gradient descent on the same parabola with three learning rates. Too small: many tiny steps creeping down one side. Good: a few steps reach the bottom. Too large: each step jumps across the bottom and lands higher than before',
-    viewBox: '0 0 330 165',
-    body: () => {
-      const panels: [number, number, string, string][] = [
-        [56, 0.82, 'η too small', YELLOW],
-        [165, 0.3, 'η good', GREEN],
-        [274, -1.22, 'η too large', RED],
-      ];
-      return (
-        <>
-          {panels.map(([cx, factor, lab, col]) => {
-            const P = (x: number): Pt => [cx + 32 * x, 128 - 38 * x * x];
-            const curve = Array.from({ length: 41 }, (_, i) => P(-1.6 + i * 0.08).join(',')).join(' ');
-            const xs = [1];
-            while (xs.length < (factor > 0 && factor < 0.5 ? 4 : factor > 0 ? 7 : 3)) xs.push(xs[xs.length - 1] * factor);
-            return (
-              <g key={cx}>
-                <polyline points={curve} fill="none" stroke="currentColor" strokeWidth={1.6} opacity={0.6} />
-                <polyline points={xs.map((x) => P(x).join(',')).join(' ')} fill="none" stroke={col} strokeWidth={1.6} />
-                {xs.map((x, i) => <circle key={i} cx={P(x)[0]} cy={P(x)[1]} r={i === 0 ? 3.6 : 2.8} fill={col} />)}
-                <Text at={[cx, 152]} color={col} style={caption}>{lab}</Text>
-              </g>
-            );
-          })}
-        </>
-      );
-    },
-  },
-
-  momentum: {
-    title: 'Level curves of a long, narrow valley. Plain gradient descent (red) zigzags between the steep walls while creeping along the valley; gradient descent with momentum (green) takes a smoother path and gets further towards the minimum in the same number of steps',
-    viewBox: '0 0 320 185',
-    body: () => {
-      const [l1, l2] = [1, 16];
-      const at = (x: number, y: number): Pt => [272 + 50 * x, 82 - 55 * y];
-      const run = (eta: number, beta: number) => {
-        let [x, y, vx, vy] = [-4, 0.7, 0, 0];
-        const pts: Pt[] = [at(x, y)];
-        for (let k = 0; k < 18; k++) {
-          vx = beta * vx + l1 * x;
-          vy = beta * vy + l2 * y;
-          x -= eta * vx;
-          y -= eta * vy;
-          pts.push(at(x, y));
-        }
-        return pts;
-      };
-      const gdPts = run(0.115, 0);
-      const moPts = run(0.05, 0.6);
-      return (
-        <>
-          {[0.5, 2, 5, 12].map((lvl) => (
-            <ellipse key={lvl} cx={at(0, 0)[0]} cy={at(0, 0)[1]} rx={50 * Math.sqrt((2 * lvl) / l1)} ry={55 * Math.sqrt((2 * lvl) / l2)} {...thin} opacity={0.3} />
-          ))}
-          <polyline points={gdPts.map((p) => p.join(',')).join(' ')} fill="none" stroke={RED} strokeWidth={1.6} />
-          <polyline points={moPts.map((p) => p.join(',')).join(' ')} fill="none" stroke={GREEN} strokeWidth={2} />
-          {gdPts.map((p, i) => <circle key={`g${i}`} cx={p[0]} cy={p[1]} r={2} fill={RED} />)}
-          {moPts.map((p, i) => <circle key={`m${i}`} cx={p[0]} cy={p[1]} r={2.2} fill={GREEN} />)}
-          <Dot at={at(0, 0)} />
-          <Text at={at(0, 0)} dy={18} style={caption}>min</Text>
-          <Text at={[80, 176]} color={RED} style={caption}>gradient descent</Text>
-          <Text at={[230, 176]} color={GREEN} style={caption}>with momentum</Text>
         </>
       );
     },
@@ -1187,30 +813,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
     },
   },
 
-  parabola: {
-    title: 'The parabola y = x² − 4x + 3: it crosses the x-axis at the roots 1 and 3, and its lowest point, the vertex (2, −1), lies on the dashed axis of symmetry halfway between them',
-    viewBox: '0 0 300 215',
-    body: () => {
-      const p = (x: number, y: number): Pt => [40 + 50 * x, 150 - 30 * y];
-      const f = (x: number) => x * x - 4 * x + 3;
-      const curve = Array.from({ length: 47 }, (_, i) => p(-0.3 + i * 0.1, f(-0.3 + i * 0.1)).join(',')).join(' ');
-      return (
-        <>
-          <Axes o={p(0, 0)} x0={15} x1={290} y0={8} y1={205} />
-          <line x1={p(2, 4.4)[0]} y1={p(2, 4.4)[1]} x2={p(2, -1.6)[0]} y2={p(2, -1.6)[1]} {...dashed} />
-          <polyline points={curve} {...thin} stroke={BLUE} strokeWidth={2.6} />
-          <Dot at={p(1, 0)} color={GREEN} />
-          <Dot at={p(3, 0)} color={GREEN} />
-          <Dot at={p(2, -1)} color={YELLOW} />
-          <Text at={p(1, 0)} dx={-12} dy={20} color={GREEN}>1</Text>
-          <Text at={p(3, 0)} dx={12} dy={20} color={GREEN}>3</Text>
-          <Text at={p(2, -1)} dy={20} color={YELLOW} style={caption}>vertex (2, −1)</Text>
-          <Text at={p(4.3, -0.6)} color={BLUE} style={caption}>y = x² − 4x + 3</Text>
-        </>
-      );
-    },
-  },
-
   expLog: {
     title: 'The graphs of e^x and ln x are mirror images in the dashed line y = x: e^x passes through (0, 1) and is always positive, ln x passes through (1, 0) and exists only for x > 0',
     viewBox: '0 0 300 235',
@@ -1231,36 +833,6 @@ const figures: Record<string, { title: string; viewBox: string; body: () => Reac
           <Text at={p(3.3, 3.3)} dx={22} dy={4} style={caption}>y = x</Text>
           <Text at={p(0, 1)} dx={-20} dy={2} color={BLUE} style={caption}>(0, 1)</Text>
           <Text at={p(1, 0)} dx={6} dy={18} color={GREEN} style={caption}>(1, 0)</Text>
-        </>
-      );
-    },
-  },
-
-  unitCircle: {
-    title: 'The unit circle: the point at angle θ from the positive x-axis has coordinates (cos θ, sin θ). The signs of cos and sin in the four quadrants are (+, +), (−, +), (−, −) and (+, −)',
-    viewBox: '0 0 300 240',
-    body: () => {
-      const c: Pt = [150, 120];
-      const R = 88;
-      const th = Math.PI / 3;
-      const pt: Pt = [c[0] + R * Math.cos(th), c[1] - R * Math.sin(th)];
-      return (
-        <>
-          <Axes o={c} x0={30} x1={270} y0={12} y1={228} />
-          <circle cx={c[0]} cy={c[1]} r={R} {...thin} opacity={0.7} />
-          <line x1={pt[0]} y1={pt[1]} x2={pt[0]} y2={c[1]} stroke={GREEN} strokeWidth={2.4} />
-          <line x1={c[0]} y1={c[1]} x2={pt[0]} y2={c[1]} stroke={YELLOW} strokeWidth={3} />
-          <Arrow from={c} to={pt} color={BLUE} width={2.6} />
-          <path d={`M${c[0] + 24} ${c[1]} A24 24 0 0 0 ${c[0] + 24 * Math.cos(th)} ${c[1] - 24 * Math.sin(th)}`} {...thin} strokeWidth={1.8} />
-          <Text at={c} dx={34} dy={-10}>θ</Text>
-          <Text at={pt} dx={50} dy={8} color={BLUE} style={caption}>(cos θ, sin θ)</Text>
-          <Text at={[pt[0], (pt[1] + c[1]) / 2]} dx={30} color={GREEN} style={caption}>sin θ</Text>
-          <Text at={[(pt[0] + c[0]) / 2, c[1]]} dy={18} color={YELLOW} style={caption}>cos θ</Text>
-          <Text at={[c[0] + R, c[1]]} dx={14} dy={18} style={caption}>1</Text>
-          <Text at={[c[0] + 108, c[1] - 100]} style={caption}>I (+, +)</Text>
-          <Text at={[c[0] - 108, c[1] - 100]} style={caption}>II (−, +)</Text>
-          <Text at={[c[0] - 108, c[1] + 108]} style={caption}>III (−, −)</Text>
-          <Text at={[c[0] + 108, c[1] + 108]} style={caption}>IV (+, −)</Text>
         </>
       );
     },
