@@ -8,6 +8,8 @@ import { formatClock, shuffle } from '../lib/session.ts';
 import { useProgress } from '../store/useProgress.ts';
 import { NumberAnswer, NumberPad, OptionList, QuestionBody } from '../components/QuestionCard.tsx';
 import { parseWholeNumber, showWhole, unreadable } from '../lib/answer.ts';
+import { enterOnControl } from '../lib/keys.ts';
+import { useDialogFocus } from '../lib/useDialogFocus.ts';
 import { Inline } from '../components/RichText.tsx';
 import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
 import { isToolsEvent, ToolButtons, ToolsPanel, useMedia } from '../components/Tools.tsx';
@@ -171,6 +173,7 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
       if (phase === 'answering' && (e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey && !e.altKey) {
         setHint(true);
       } else if (e.key === 'Enter') {
+        if (enterOnControl(e)) return;
         e.preventDefault();
         if (phase === 'answering') check();
         else next();
@@ -434,13 +437,8 @@ function teachingSection(q: Question): LectureSection | undefined {
 
 /** One lecture section over the running session: read the worked example, then return to the question. */
 function SectionSheet({ section, lessonTitle, onClose }: { section: LectureSection; lessonTitle: string; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(box, true, onClose);
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -451,6 +449,7 @@ function SectionSheet({ section, lessonTitle, onClose }: { section: LectureSecti
       onClick={onClose}
     >
       <motion.div
+        ref={box}
         role="dialog"
         aria-modal="true"
         aria-label={section.title}
@@ -510,7 +509,7 @@ function ResultScreen(p: {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') p.onExit();
+      if (e.key === 'Enter' && !enterOnControl(e)) p.onExit();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

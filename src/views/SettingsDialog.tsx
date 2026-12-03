@@ -7,10 +7,13 @@ import { SUPPORT_URL } from '../components/Support.tsx';
 import { AccountSection } from '../components/Account.tsx';
 import { useAccount } from '../lib/account.ts';
 import { TESTER_UNLOCK, useTesterUnlocks } from '../tester.ts'; // TESTER
+import { useDialogFocus } from '../lib/useDialogFocus.ts';
 
 /** Account and data: sign in, move progress between devices, reset. */
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(box, open, onClose);
   const [message, setMessage] = useState<string | null>(null);
   const testerUnlocked = useTesterUnlocks((s) => Object.keys(s.keys).length); // TESTER
   const signedIn = useAccount((s) => s.status === 'signed-in');
@@ -55,6 +58,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
       {open && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 sm:items-center sm:p-5" onClick={onClose}>
           <motion.div
+            ref={box}
             initial={{ y: 40 }}
             animate={{ y: 0 }}
             exit={{ y: 40 }}

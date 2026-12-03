@@ -18,7 +18,7 @@ interface Props {
   onStartPractice: (lessonId: string) => void;
   onStartExtra: (lessonId: string) => void;
   onStartTest: (moduleId: ModuleId) => void;
-  onStartMistakes: () => void;
+  onStartMistakes: (moduleId?: ModuleId) => void;
   onStartReview: () => void;
 }
 
@@ -56,7 +56,7 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
       {/* Quick actions */}
       <div className="mb-8 mt-2 grid grid-cols-2 gap-3">
         <ActionCard
-          onClick={onStartMistakes}
+          onClick={() => onStartMistakes()}
           disabled={mistakeIds.length === 0}
           icon={<RotateCcw size={24} />}
           tone="danger"
@@ -126,7 +126,7 @@ interface PathProps {
   onStartPractice: (lessonId: string) => void;
   onStartExtra: (lessonId: string) => void;
   onStartTest: (moduleId: ModuleId) => void;
-  onStartMistakes: () => void;
+  onStartMistakes: (moduleId: ModuleId) => void;
 }
 
 function ModulePath({ module: m, number, lessons, completed, lecturesRead, extraUnlocked, pendingMistakes, onOpenLecture, onStartPractice, onStartExtra, onStartTest, onStartMistakes }: PathProps) {
@@ -135,8 +135,9 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
   const steps = lessons.length + 1; // every lesson + the module test
   const done = lessons.filter((l) => completed[lessonKey(l.id)]).length + (completed[testKey(m.id)] ? 1 : 0);
   const allDone = hasContent && done === steps;
-  // 100 % is reserved for a finished path with no open mistakes.
-  const mastery = !hasContent ? 0 : allDone && pendingMistakes > 0 ? 90 : Math.round((done / steps) * 100);
+  // 100 % is reserved for a finished path with no open mistakes; a finished path with some shows 99 %, so that
+  // passing the test never lowers the number (12 of 13 steps is already 92 %).
+  const mastery = !hasContent ? 0 : allDone && pendingMistakes > 0 ? 99 : Math.round((done / steps) * 100);
   const testerOpen = useTesterOpen(); // TESTER
   const testerUnlock = useTesterUnlocks((s) => s.unlock); // TESTER
 
@@ -168,7 +169,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
       )}
 
       {allDone && pendingMistakes > 0 && (
-        <button type="button" onClick={onStartMistakes} className="mx-4 mb-3 block w-[calc(100%-2rem)] rounded-xl bg-danger-soft px-3 py-2 text-left text-sm font-bold text-danger">
+        <button type="button" onClick={() => onStartMistakes(m.id)} className="mx-4 mb-3 block w-[calc(100%-2rem)] rounded-xl bg-danger-soft px-3 py-2 text-left text-sm font-bold text-danger">
           Re-solve {pendingMistakes} missed question{pendingMistakes === 1 ? '' : 's'} to reach 100 %
         </button>
       )}

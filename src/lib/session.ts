@@ -64,12 +64,13 @@ export function buildMixedReview(passedLessonIds: string[]): Question[] {
 }
 
 /**
- * Up to `limit` questions from the mistake queue, oldest mistakes first. A parametric question comes back
- * with the numbers that were missed until it is answered correctly once, then with fresh numbers.
+ * Up to `limit` questions from the mistake queue, oldest mistakes first; only one module's when `moduleId` is
+ * given. A parametric question comes back with the numbers that were missed until it is answered correctly
+ * once, then with fresh numbers.
  */
-export function buildMistakes(mistakes: Record<string, MistakeEntry>, limit = 7): Question[] {
+export function buildMistakes(mistakes: Record<string, MistakeEntry>, moduleId?: ModuleId, limit = 7): Question[] {
   return Object.entries(mistakes)
-    .filter(([id]) => QUESTION_BY_ID[id])
+    .filter(([id]) => QUESTION_BY_ID[id] && (!moduleId || QUESTION_BY_ID[id].moduleId === moduleId))
     .sort((a, b) => a[1].lastMissedAt.localeCompare(b[1].lastMissedAt))
     .slice(0, limit)
     .map(([id, m]) => variantOf(QUESTION_BY_ID[id], m.correctStreak === 0 ? m.seed : undefined));

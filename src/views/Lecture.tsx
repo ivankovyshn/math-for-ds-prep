@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, Compass, ExternalLink, HelpCircle, Lightbulb, PenLine, Sparkles, Target, X, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, Clock, Compass, ExternalLink, HelpCircle, Lightbulb, PenLine, Sparkles, Target, X, XCircle } from 'lucide-react';
 import type { DeeperLink, LectureBlock, Lesson } from '../types.ts';
 import { MODULE_BY_ID } from '../data/modules.ts';
 import { PREREQS } from '../data/prereqs.ts';
@@ -16,6 +16,7 @@ import { Inline, RichText, Tex } from '../components/RichText.tsx';
 import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
 import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
 import { GlossaryScope } from '../components/Glossary.tsx';
+import { enterOnControl } from '../lib/keys.ts';
 
 interface Props {
   lesson: Lesson;
@@ -29,7 +30,7 @@ interface Props {
 
 /**
  * The lecture of a lesson, shown one section at a time.
- * Reaching the last section marks the lecture as read, which unlocks the practice.
+ * Reaching the last section, with its quick checks answered, marks the lecture as read, which unlocks the practice.
  */
 export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture }: Props) {
   const [idx, setIdx] = useState(0);
@@ -42,24 +43,30 @@ export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture
   const pending = section.blocks.filter((b) => b.kind === 'quiz' && !picks[b.id]).length;
 
   useEffect(() => {
-    if (last) markLectureRead(lesson.id);
-  }, [last, lesson.id, markLectureRead]);
+    if (last && !pending) markLectureRead(lesson.id);
+  }, [last, pending, lesson.id, markLectureRead]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [idx]);
 
   const next = () => {
-    if (pending) return;
+    if (pending) return toQuickCheck();
     if (last) onStartPractice();
     else setIdx(idx + 1);
   };
   const back = () => setIdx(Math.max(0, idx - 1));
+  /** Scrolls to the first quick check without an answer and puts the focus on its first option. */
+  const toQuickCheck = () => {
+    const box = document.querySelector<HTMLElement>('[data-quick-check]:not([data-answered])');
+    box?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    box?.querySelector<HTMLElement>('[role="radio"]')?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isToolsEvent(e) || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
-      if (e.target instanceof HTMLElement && e.target.closest('button') && e.key === 'Enter') return;
+      if (e.key === 'Enter' && enterOnControl(e)) return;
       if (e.key === 'ArrowRight' || e.key === 'Enter') next();
       else if (e.key === 'ArrowLeft') back();
     };
@@ -119,7 +126,7 @@ export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture
                 <LectureBlockView key={i} block={b} picked={b.kind === 'quiz' ? picks[b.id] : undefined} onPick={(id, option) => setPicks((p) => ({ ...p, [id]: option }))} />
               ))}
               {last && lesson.deeper && <DeeperLinks links={lesson.deeper} />}
-              {last && (
+              {last && !pending && (
                 <div className="rounded-2xl border-2 border-primary bg-primary-soft px-4 py-3 text-[15px]">
                   <div className="flex items-center gap-2 font-extrabold text-primary">
                     <Sparkles size={18} /> Lecture complete
@@ -148,8 +155,13 @@ export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture
               </>
             )}
           </span>
-          <Button tone={last ? 'primary' : 'accent'} className="flex-1 sm:flex-none sm:w-60" onClick={next} disabled={pending > 0}>
-            {last ? (
+          {/* While a quick check waits for an answer, the button says so on every screen and takes you to it. */}
+          <Button tone={pending ? 'neutral' : last ? 'primary' : 'accent'} className="flex-1 sm:flex-none sm:w-60" onClick={next}>
+            {pending ? (
+              <>
+                <ArrowUp size={18} /> Answer the check{pending > 1 ? 's' : ''}
+              </>
+            ) : last ? (
               <>
                 <Target size={18} /> Start practice
               </>
@@ -334,7 +346,7 @@ function QuickCheck({ block, picked, onPick }: { block: Extract<LectureBlock, { 
     onPick?.(block.id, id);
   };
   return (
-    <section className="rounded-2xl border-2 border-dashed border-warn px-4 py-3">
+    <section data-quick-check={block.id} data-answered={choice ? '' : undefined} className="scroll-mt-20 rounded-2xl border-2 border-dashed border-warn px-4 py-3">
       <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-warn">
         <HelpCircle size={15} /> Quick check
       </h3>

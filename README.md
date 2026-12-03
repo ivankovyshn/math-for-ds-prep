@@ -21,7 +21,8 @@ Runs entirely in the browser. No account, no server, no API keys.
 - **Lessons** — lecture → Practice 1 → (Extra practice if needed) → next lesson. The lecture is shown one
   section at a time, with definition / key-fact / trap boxes, step-by-step worked examples and 2–3 quick checks:
   multiple-choice questions with an instant explanation and no hearts. Answering a section's quick checks
-  opens the next section; reading to the end unlocks the practice.
+  opens the next section; reading to the end, with the last section's checks answered, unlocks the practice.
+  While a check waits for an answer, the Next button says so and scrolls to it.
 - **Practice 1** — 6 questions per lesson, easiest first, 3 hearts, a counter of correct answers in a row. At most one mistake
   passes the lesson.
 - **Typed answers** — in 46 practice questions the learner types the answer instead of picking it: at most two
@@ -68,7 +69,8 @@ Runs entirely in the browser. No account, no server, no API keys.
   again. It is kept apart from progress (not exported). To remove it, set `TESTER_UNLOCK = false` in
   `src/tester.ts`, or delete that file and the lines marked `TESTER`.
 - **Mistakes** — every missed question is queued. It leaves the queue after two correct answers in a row.
-  A module shows 100 % only when its path is finished *and* its queue is empty.
+  A module shows 100 % only when its path is finished *and* its queue is empty (99 % until then); its card
+  then offers that module's own missed questions.
 - **Review** — 15 mixed questions from the lessons passed so far, spread evenly over them; a lesson joins the
   pool as soon as it is passed. No hearts, instant feedback; missed questions go to Mistakes.
 - **Daily streak** — a day counts when any practice session is finished on it (lesson, module test, Mistakes,
@@ -88,7 +90,8 @@ Runs entirely in the browser. No account, no server, no API keys.
   block runs on its own and prints its stated output (`src/lib/python.ts`, `src/components/RunnableCode.tsx`).
 - Numeric questions are parametric: every attempt brings new numbers (same idea, same traps).
 - Every answer key is re-computed by `npm run verify` — for parametric questions, on 300 generated variants each.
-- Dark mode by default, light mode toggle. Keyboard: `1`–`5` select, `Enter` check / continue, `←` `→` in lectures.
+- Dark mode by default, light mode toggle. Keyboard: `1`–`5` select, `Enter` check / continue (on a focused
+  button, Enter presses that button), `←` `→` in lectures; dialogs keep the focus inside and close with `Escape`.
 - Add `#all` to the address to proofread every lecture and question on one page.
 - **Support** — a link to the author's Monobank jar in Settings, at the foot of the home screen and after a passed
   module test; never inside a lesson, no pop-ups. The address is `SUPPORT_URL` in `src/components/Support.tsx`

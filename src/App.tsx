@@ -16,7 +16,7 @@ type View =
   | { name: 'practice'; lessonId: string; questions: Question[]; run: number }
   | { name: 'extra'; lessonId: string; questions: Question[]; run: number }
   | { name: 'test'; moduleId: ModuleId; questions: Question[]; run: number }
-  | { name: 'mistakes'; questions: Question[]; run: number }
+  | { name: 'mistakes'; questions: Question[]; moduleId?: ModuleId; run: number }
   | { name: 'review'; questions: Question[]; run: number };
 
 const lessonNumber = (lessonId: string) => lessonsOf(LESSON_BY_ID[lessonId].moduleId).findIndex((l) => l.id === lessonId) + 1;
@@ -48,9 +48,10 @@ export default function App() {
   const startPractice = (lessonId: string) => setView({ name: 'practice', lessonId, questions: buildLessonSession(lessonId), run: Date.now() });
   const startExtra = (lessonId: string) => setView({ name: 'extra', lessonId, questions: buildExtraSession(lessonId), run: Date.now() });
   const startTest = (moduleId: ModuleId) => setView({ name: 'test', moduleId, questions: buildModuleTest(moduleId), run: Date.now() });
-  const startMistakes = () => {
-    const questions = buildMistakes(useProgress.getState().mistakes);
-    if (questions.length) setView({ name: 'mistakes', questions, run: Date.now() });
+  /** The oldest mistakes of the whole course, or of one module (from that module's card). */
+  const startMistakes = (moduleId?: ModuleId) => {
+    const questions = buildMistakes(useProgress.getState().mistakes, moduleId);
+    if (questions.length) setView({ name: 'mistakes', questions, moduleId, run: Date.now() });
     else home();
   };
   const startReview = () => {
@@ -136,7 +137,7 @@ export default function App() {
       );
 
     case 'mistakes':
-      return <Quiz key={view.run} title="Mistakes" questions={view.questions} mode="mistakes" onExit={home} onRetry={startMistakes} />;
+      return <Quiz key={view.run} title={view.moduleId ? `Mistakes · ${MODULE_BY_ID[view.moduleId].title}` : 'Mistakes'} questions={view.questions} mode="mistakes" onExit={home} onRetry={() => startMistakes(view.moduleId)} />;
 
     case 'review':
       return <Quiz key={view.run} title="Review" questions={view.questions} mode="review" onExit={home} onRetry={startReview} />;

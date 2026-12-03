@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Flame, X } from 'lucide-react';
 import { currentStreak, useProgress } from '../store/useProgress.ts';
 import { addDays, localDate, parseDate, weekStart } from '../lib/streak.ts';
 import { Button, IconButton } from './ui.tsx';
+import { useDialogFocus } from '../lib/useDialogFocus.ts';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 /** Dark text on the yellow-orange of a practiced day reads in both themes. */
@@ -109,12 +110,8 @@ export function StreakButton() {
   const [open, setOpen] = useState(false);
   const atRisk = streak > 0 && !doneToday;
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(box, open, () => setOpen(false));
 
   return (
     <>
@@ -134,6 +131,7 @@ export function StreakButton() {
           {open && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 sm:items-center sm:p-5" onClick={() => setOpen(false)}>
               <motion.div
+                ref={box}
                 initial={{ y: 40 }}
                 animate={{ y: 0 }}
                 exit={{ y: 40 }}
