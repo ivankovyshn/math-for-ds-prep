@@ -33,3 +33,6 @@ export const useTesterOpen = () => {
   const keys = useTesterUnlocks((s) => s.keys);
   return (key: string) => TESTER_UNLOCK && !!keys[key];
 };
+
+/** The same, read once (outside a component): for an address that leads straight to a locked lesson. */
+export const testerOpenNow = (key: string) => TESTER_UNLOCK && !!useTesterUnlocks.getState().keys[key];

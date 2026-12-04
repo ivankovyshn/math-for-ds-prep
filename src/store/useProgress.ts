@@ -50,6 +50,7 @@ interface ProgressActions {
   /** Counts today for the streak. Returns true when this is today's first finished session. */
   touchStreak: () => boolean;
   toggleTheme: () => void;
+  /** Replaces the progress with an imported file's, read and checked by readProgressFile (lib/progressCheck.ts). */
   importData: (data: ProgressData) => void;
   reset: () => void;
 }
@@ -187,7 +188,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
-      importData: (data) => set(cleanProgress(data)),
+      importData: (data) => set(data),
 
       reset: () => set((s) => ({ ...initial, theme: s.theme })),
     }),
@@ -221,13 +222,4 @@ export const PROGRESS_SCHEMA = 5;
 export function exportProgress(): ProgressData & { schema: number } {
   const { streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, mistakesCleared, theme } = useProgress.getState();
   return { schema: PROGRESS_SCHEMA, streakCount, lastActiveDate, activeDays, longestStreak, completedNodes, lecturesRead, extraUnlocked, mistakes, mistakesCleared, theme };
-}
-
-export function isProgressData(x: unknown): x is ProgressData {
-  if (!x || typeof x !== 'object') return false;
-  const d = x as Record<string, unknown>;
-  return (
-    typeof d.completedNodes === 'object' && d.completedNodes !== null &&
-    typeof d.mistakes === 'object' && d.mistakes !== null
-  );
 }

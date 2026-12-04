@@ -18,6 +18,7 @@ import { FIREBASE_CONFIG } from '../firebase.config.ts';
 import { PROGRESS_SCHEMA, cleanProgress, emptyProgress, useProgress, type ProgressData } from '../store/useProgress.ts';
 import { readFlag, useAccount } from './account.ts';
 import { createSync, same, synced, type ProfileDoc, type SyncResult } from './sync.ts';
+import { checkProgress } from './progressCheck.ts';
 
 const app = initializeApp(FIREBASE_CONFIG!);
 const auth = getAuth(app);
@@ -54,7 +55,12 @@ const engine = createSync({
     applyingRemote = false;
   },
   storage: localStorage,
-  parse: (json, schema, theme) => cleanProgress({ ...(JSON.parse(json) as ProgressData), schema, theme }),
+  parse: (json, schema, theme) => {
+    // A damaged entry in the profile copy is left out (it would break Mistakes or Review), not the whole copy.
+    const { problems, data } = checkProgress(JSON.parse(json));
+    if (problems.length) console.warn('Profile copy of the progress:', problems.join('; '));
+    return cleanProgress({ ...(data as ProgressData), schema, theme });
+  },
   schema: PROGRESS_SCHEMA,
   empty: emptyProgress(),
 });

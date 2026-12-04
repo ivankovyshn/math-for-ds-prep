@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Coffee, Download, Lock, Trash2, Upload, X } from 'lucide-react';
-import { exportProgress, isProgressData, useProgress } from '../store/useProgress.ts';
+import { exportProgress, useProgress } from '../store/useProgress.ts';
+import { MAX_FILE_BYTES, readProgressFile } from '../lib/progressCheck.ts';
 import { Button, ButtonLink, IconButton } from '../components/ui.tsx';
 import { SUPPORT_URL } from '../components/Support.tsx';
 import { AccountSection } from '../components/Account.tsx';
@@ -17,6 +18,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   const [message, setMessage] = useState<string | null>(null);
   const testerUnlocked = useTesterUnlocks((s) => Object.keys(s.keys).length); // TESTER
   const signedIn = useAccount((s) => s.status === 'signed-in');
+  const account = useAccount((s) => s.user?.email ?? s.user?.name ?? null);
 
   const download = () => {
     const blob = new Blob([JSON.stringify(exportProgress(), null, 2)], { type: 'application/json' });
@@ -32,15 +34,15 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   const upload = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const data: unknown = JSON.parse(await file.text());
-      if (!isProgressData(data)) throw new Error('wrong format');
-      const where = signedIn ? 'here and in your profile (so on every device you sign in on)' : 'in this browser';
-      if (!window.confirm(`Replace the progress ${where} with the imported file?`)) return;
+      const checked = readProgressFile(file.size > MAX_FILE_BYTES ? '' : await file.text(), file.size);
+      if (!checked.ok) return setMessage(checked.reason);
+      const where = signedIn ? `here and in the profile${account ? ` of ${account}` : ''} (so on every device signed in to it)` : 'in this browser';
+      if (!window.confirm(`Replace the progress ${where} with this file?\n\nThe file has ${checked.summary}.`)) return;
       markReplaced();
-      useProgress.getState().importData(data);
+      useProgress.getState().importData(checked.data);
       setMessage('Progress imported.');
     } catch {
-      setMessage('This file is not a valid Math Foundations of Data Science progress export.');
+      setMessage('The file could not be read. The progress here was not changed.');
     } finally {
       if (fileInput.current) fileInput.current.value = '';
     }

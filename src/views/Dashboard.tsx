@@ -5,6 +5,7 @@ import type { Lesson, ModuleId } from '../types.ts';
 import { TEST_QUESTIONS, MODULES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
 import { LESSONS, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
 import { useProgress, type ProgressData } from '../store/useProgress.ts';
+import { lessonAccess, testAccess } from '../lib/access.ts';
 import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
 import { IconButton } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
@@ -177,16 +178,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
       {hasContent && (
         <ol className="relative px-4 pb-4">
           {lessons.map((l, li) => {
-            const passed = completed[lessonKey(l.id)];
-            // A passed lesson stays open even if an earlier one is not passed (possible after a testing unlock).
-            const earned = li === 0 || !!m.freeOrder || !!passed || !!completed[lessonKey(lessons[li - 1].id)];
-            const forTesting = !earned && testerOpen(lessonKey(l.id)); // TESTER: lecture, practice and extra all open
-            const read = !!lecturesRead[l.id];
-            const extra = !!extraUnlocked[l.id] && l.extra.length > 0;
-            // A started lesson stays open too. Testing unlocks stay on their own device, while the lecture read
-            // and the practice that follow it come with the progress to every device signed in to the profile.
-            const started = read || !!extraUnlocked[l.id];
-            const unlocked = earned || started || forTesting;
+            const { passed, earned, forTesting, read, extra, unlocked, practice } = lessonAccess(l.id, { completedNodes: completed, lecturesRead, extraUnlocked }, testerOpen);
             const isNext = earned && !passed;
             const primary = () => (!read ? onOpenLecture(l.id) : extra && !passed ? onStartExtra(l.id) : onStartPractice(l.id));
             const status = !unlocked
@@ -222,7 +214,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
                     <StepChip label="Lecture" active={!read} done={read} color={color} onClick={() => onOpenLecture(l.id)}>
                       <BookOpen size={17} />
                     </StepChip>
-                    <StepChip label="Practice" active={read && !passed && !extra} done={!!passed} disabled={!read && !forTesting} color={color} onClick={() => onStartPractice(l.id)}>
+                    <StepChip label="Practice" active={read && !passed && !extra} done={!!passed} disabled={!practice} color={color} onClick={() => onStartPractice(l.id)}>
                       <Target size={17} />
                     </StepChip>
                     {(extra || (forTesting && l.extra.length > 0)) && (
@@ -237,10 +229,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
           })}
 
           {(() => {
-            const earned = lessons.every((l) => completed[lessonKey(l.id)]);
-            const forTesting = !earned && testerOpen(testKey(m.id)); // TESTER
-            const unlocked = earned || forTesting;
-            const best = completed[testKey(m.id)];
+            const { earned, forTesting, unlocked, best } = testAccess(m.id, { completedNodes: completed, lecturesRead, extraUnlocked }, testerOpen);
             return (
               <PathRow color={color} done={!!best}>
                 <NodeButton color={color} unlocked={unlocked} pulse={earned && !best} done={!!best} label={`Module Test${best ? ', completed' : unlocked ? '' : ', locked'}`} onClick={() => onStartTest(m.id)}>

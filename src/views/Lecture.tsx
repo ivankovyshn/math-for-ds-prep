@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, Clock, Compass, ExternalLink, HelpCircle, Lightbulb, PenLine, Sparkles, Target, X, XCircle } from 'lucide-react';
 import type { DeeperLink, LectureBlock, Lesson } from '../types.ts';
@@ -22,25 +22,71 @@ interface Props {
   lesson: Lesson;
   /** Number of the lesson inside its module, for the header. */
   number: number;
+  /** The section to start at (from the address, after a reload). */
+  section?: number;
+  /** Back at this lecture after a reload or Back: the quick checks answered in this tab keep their answers. */
+  resume?: boolean;
+  /** Called with the section shown, to keep it in the address. */
+  onSection?: (section: number) => void;
   onExit: () => void;
   onStartPractice: () => void;
   /** Opens another lesson's lecture (used for the Module 0 refresher links). */
   onOpenLecture?: (lessonId: string) => void;
 }
 
+/** The quick checks answered in the lecture open in this tab, so that a reload keeps them (sessionStorage). */
+const CHECKS_KEY = 'mathds-lecture-checks';
+
+/** The answers kept for this lesson's quick checks: only checks it has, with options they have. */
+function keptPicks(lesson: Lesson): Record<string, string> {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(CHECKS_KEY) ?? 'null') as { lessonId?: string; picks?: Record<string, unknown> } | null;
+    if (kept?.lessonId !== lesson.id || !kept.picks) return {};
+    const picks: Record<string, string> = {};
+    for (const b of lesson.lecture.flatMap((s) => s.blocks)) {
+      if (b.kind !== 'quiz') continue;
+      const pick = kept.picks[b.id];
+      if (b.options.some((o) => o.id === pick)) picks[b.id] = pick as string;
+    }
+    return picks;
+  } catch {
+    return {};
+  }
+}
+
 /**
  * The lecture of a lesson, shown one section at a time.
  * Reaching the last section, with its quick checks answered, marks the lecture as read, which unlocks the practice.
  */
-export function Lecture({ lesson, number, onExit, onStartPractice, onOpenLecture }: Props) {
-  const [idx, setIdx] = useState(0);
-  const markLectureRead = useProgress((s) => s.markLectureRead);
+export function Lecture({ lesson, number, section: startAt = 0, resume = false, onSection, onExit, onStartPractice, onOpenLecture }: Props) {
   const sections = lesson.lecture;
+  // Quick checks answered in this visit: quiz id -> picked option id.
+  const [picks, setPicks] = useState<Record<string, string>>(() => (resume ? keptPicks(lesson) : {}));
+  const [idx, setIdx] = useState(() => {
+    const wanted = Math.min(Math.max(0, startAt), sections.length - 1);
+    if (useProgress.getState().lecturesRead[lesson.id]) return wanted;
+    // Not read yet: an address cannot skip a quick check, so it leads no further than the first one unanswered.
+    const open = sections.findIndex((s) => s.blocks.some((b) => b.kind === 'quiz' && !picks[b.id]));
+    return open === -1 ? wanted : Math.min(wanted, open);
+  });
+  const markLectureRead = useProgress((s) => s.markLectureRead);
   const section = sections[idx];
   const last = idx === sections.length - 1;
-  // Quick checks answered in this visit: quiz id -> picked option id.
-  const [picks, setPicks] = useState<Record<string, string>>({});
   const pending = section.blocks.filter((b) => b.kind === 'quiz' && !picks[b.id]).length;
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CHECKS_KEY, JSON.stringify({ lessonId: lesson.id, picks }));
+    } catch {
+      // Storage full or blocked: a reload then asks the quick checks again.
+    }
+  }, [lesson.id, picks]);
+
+  const reportSection = useRef(onSection);
+  reportSection.current = onSection;
+  useEffect(() => {
+    reportSection.current?.(idx);
+  }, [idx]);
 
   useEffect(() => {
     if (last && !pending) markLectureRead(lesson.id);

@@ -8,11 +8,15 @@ import { Dashboard } from './views/Dashboard.tsx';
 import { Lecture } from './views/Lecture.tsx';
 import { Quiz } from './views/Quiz.tsx';
 import { QuestionBrowser } from './views/QuestionBrowser.tsx';
+import { lessonAccess, testAccess } from './lib/access.ts';
+import { parseRoute, routeUrl, type Route } from './lib/route.ts';
+import { testerOpenNow } from './tester.ts'; // TESTER
 
 /** `run` changes on every (re)start so that the view remounts with fresh state. */
 type View =
   | { name: 'home' }
-  | { name: 'lecture'; lessonId: string; run: number }
+  /** `resume`: back at this lecture after a reload or Back, so its quick checks keep their answers. */
+  | { name: 'lecture'; lessonId: string; section: number; resume: boolean; run: number }
   | { name: 'practice'; lessonId: string; questions: Question[]; run: number }
   | { name: 'extra'; lessonId: string; questions: Question[]; run: number }
   | { name: 'test'; moduleId: ModuleId; questions: Question[]; run: number }
@@ -21,8 +25,78 @@ type View =
 
 const lessonNumber = (lessonId: string) => lessonsOf(LESSON_BY_ID[lessonId].moduleId).findIndex((l) => l.id === lessonId) + 1;
 
+const HOME: View = { name: 'home' };
+const lectureView = (lessonId: string, section = 0, resume = false): View => ({ name: 'lecture', lessonId, section, resume, run: Date.now() });
+const practiceView = (lessonId: string): View => ({ name: 'practice', lessonId, questions: buildLessonSession(lessonId), run: Date.now() });
+const extraView = (lessonId: string): View => ({ name: 'extra', lessonId, questions: buildExtraSession(lessonId), run: Date.now() });
+const testView = (moduleId: ModuleId): View => ({ name: 'test', moduleId, questions: buildModuleTest(moduleId), run: Date.now() });
+/** The oldest mistakes of the whole course, or of one module (from that module's card); null if there are none. */
+function mistakesView(moduleId?: ModuleId): View | null {
+  const questions = buildMistakes(useProgress.getState().mistakes, moduleId);
+  return questions.length ? { name: 'mistakes', questions, moduleId, run: Date.now() } : null;
+}
+/** Mixed questions from the lessons passed so far; null before the first one is passed. */
+function reviewView(): View | null {
+  const completed = useProgress.getState().completedNodes;
+  const questions = buildMixedReview(LESSONS.filter((l) => completed[lessonKey(l.id)]).map((l) => l.id));
+  return questions.length ? { name: 'review', questions, run: Date.now() } : null;
+}
+
+/** The address of a view. A session's questions are not in it: after a reload the same kind of session starts again. */
+function routeOf(v: View): Route {
+  switch (v.name) {
+    case 'home':
+    case 'review':
+      return { name: v.name };
+    case 'lecture':
+      return { name: 'lecture', lessonId: v.lessonId, section: v.section };
+    case 'practice':
+    case 'extra':
+      return { name: v.name, lessonId: v.lessonId };
+    case 'test':
+      return { name: 'test', moduleId: v.moduleId };
+    case 'mistakes':
+      return { name: 'mistakes', moduleId: v.moduleId };
+  }
+}
+
+/** The view an address leads to, if it is open: an address can name a lesson that is still locked. */
+function viewOfRoute(r: Route): View | null {
+  const p = useProgress.getState();
+  switch (r.name) {
+    case 'home':
+      return HOME;
+    case 'lecture':
+      return lessonAccess(r.lessonId, p, testerOpenNow).unlocked ? lectureView(r.lessonId, r.section, true) : null;
+    case 'practice':
+      return lessonAccess(r.lessonId, p, testerOpenNow).practice ? practiceView(r.lessonId) : null;
+    case 'extra':
+      return lessonAccess(r.lessonId, p, testerOpenNow).extraPractice ? extraView(r.lessonId) : null;
+    case 'test':
+      return testAccess(r.moduleId, p, testerOpenNow).unlocked ? testView(r.moduleId) : null;
+    case 'mistakes':
+      return mistakesView(r.moduleId);
+    case 'review':
+      return reviewView();
+  }
+}
+
+/** The view of the current address; home (with a home address) if it names nothing open. */
+function viewOfAddress(): View {
+  if (window.location.hash === '#all') return HOME; // the author's page, below
+  const route = parseRoute(window.location.hash);
+  const view = route && viewOfRoute(route);
+  if (view) return view;
+  history.replaceState(null, '', routeUrl({ name: 'home' }));
+  return HOME;
+}
+
+/** Marks the history entries this page adds: the one behind each of them is the course's home. */
+const OURS = { course: true };
+const isOurs = (state: unknown) => !!(state as typeof OURS | null)?.course;
+
 export default function App() {
-  const [view, setView] = useState<View>({ name: 'home' });
+  const [view, setView] = useState<View>(viewOfAddress);
   const theme = useProgress((s) => s.theme);
 
   useEffect(() => {
@@ -34,6 +108,13 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
+  // Back and Forward (and an address typed in) lead to the view of the new address.
+  useEffect(() => {
+    const onPop = () => setView(viewOfAddress());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   // Author's page with every lecture and question: add #all to the address.
   const [showAll, setShowAll] = useState(window.location.hash === '#all');
   useEffect(() => {
@@ -43,23 +124,29 @@ export default function App() {
   }, []);
   if (showAll) return <QuestionBrowser />;
 
-  const home = () => setView({ name: 'home' });
-  const openLecture = (lessonId: string) => setView({ name: 'lecture', lessonId, run: Date.now() });
-  const startPractice = (lessonId: string) => setView({ name: 'practice', lessonId, questions: buildLessonSession(lessonId), run: Date.now() });
-  const startExtra = (lessonId: string) => setView({ name: 'extra', lessonId, questions: buildExtraSession(lessonId), run: Date.now() });
-  const startTest = (moduleId: ModuleId) => setView({ name: 'test', moduleId, questions: buildModuleTest(moduleId), run: Date.now() });
-  /** The oldest mistakes of the whole course, or of one module (from that module's card). */
-  const startMistakes = (moduleId?: ModuleId) => {
-    const questions = buildMistakes(useProgress.getState().mistakes, moduleId);
-    if (questions.length) setView({ name: 'mistakes', questions, moduleId, run: Date.now() });
-    else home();
+  /** Back to the course. Its history entry is right behind (see `go`), so Close and the Back button agree. */
+  const home = () => {
+    if (view.name === 'home') return;
+    if (isOurs(history.state)) history.back();
+    else {
+      history.replaceState(null, '', routeUrl({ name: 'home' }));
+      setView(HOME);
+    }
   };
-  const startReview = () => {
-    const completed = useProgress.getState().completedNodes;
-    const questions = buildMixedReview(LESSONS.filter((l) => completed[lessonKey(l.id)]).map((l) => l.id));
-    if (questions.length) setView({ name: 'review', questions, run: Date.now() });
-    else home();
+  /** Shows a view with its address: a new history entry when it leaves home, so Back returns there; else in place. */
+  const go = (next: View | null) => {
+    if (!next) return home();
+    const url = routeUrl(routeOf(next));
+    if (view.name === 'home') history.pushState(OURS, '', url);
+    else history.replaceState(history.state, '', url);
+    setView(next);
   };
+  const openLecture = (lessonId: string) => go(lectureView(lessonId));
+  const startPractice = (lessonId: string) => go(practiceView(lessonId));
+  const startExtra = (lessonId: string) => go(extraView(lessonId));
+  const startTest = (moduleId: ModuleId) => go(testView(moduleId));
+  const startMistakes = (moduleId?: ModuleId) => go(mistakesView(moduleId));
+  const startReview = () => go(reviewView());
 
   switch (view.name) {
     case 'home':
@@ -80,6 +167,9 @@ export default function App() {
           key={view.run}
           lesson={LESSON_BY_ID[view.lessonId]}
           number={lessonNumber(view.lessonId)}
+          section={view.section}
+          resume={view.resume}
+          onSection={(section) => history.replaceState(history.state, '', routeUrl({ name: 'lecture', lessonId: view.lessonId, section }))}
           onExit={home}
           onStartPractice={() => startPractice(view.lessonId)}
           onOpenLecture={openLecture}

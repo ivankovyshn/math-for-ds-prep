@@ -93,6 +93,19 @@ Runs entirely in the browser. No account, no server, no API keys.
 - Every answer key is re-computed by `npm run verify` — for parametric questions, on 300 generated variants each.
 - Dark mode by default, light mode toggle. Keyboard: `1`–`5` select, `Enter` check / continue (on a focused
   button, Enter presses that button), `←` `→` in lectures; dialogs keep the focus inside and close with `Escape`.
+- **The address follows the learner** (`src/lib/route.ts`): `#/lecture/la-03/4` (section 4), `#/practice/la-03`,
+  `#/extra/la-03`, `#/test/linalg`, `#/mistakes`, `#/mistakes/linalg`, `#/review`. A reload comes back to the same
+  place: a lecture at the same section, with the quick checks answered in this tab still answered (sessionStorage);
+  a practice, test, Mistakes or Review session starts again with new questions. The browser's Back button returns
+  to the course, like Close. An address cannot open a lesson that is still locked (`src/lib/access.ts`, the same
+  rules as the dashboard) or skip a quick check of a lecture not yet read; then it leads home, or to the first
+  unanswered check.
+- **Export and import** (Settings) — the progress as a JSON file, to keep as a backup or to move to another
+  browser. An imported file is checked field by field before it replaces anything (`src/lib/progressCheck.ts`):
+  a damaged file, one that is not a progress export, one from a newer version of the course or one over 1 MB is
+  refused with the reason, and the progress stays as it was. Before replacing, the learner sees what the file
+  holds (lessons, lectures, mistakes, days) and, when signed in, which profile changes with it. The profile copy
+  of the progress is read with the same checks; a damaged entry in it is left out rather than the whole copy.
 - Add `#all` to the address to proofread every lecture and question on one page.
 - **Support** — a link to the author's Monobank jar in Settings, at the foot of the home screen and after a passed
   module test; never inside a lesson, no pop-ups. The address is `SUPPORT_URL` in `src/components/Support.tsx`
@@ -131,6 +144,8 @@ Authentication → Settings → Authorized domains.
 - `npm run test:sync` (part of `npm run verify`) runs these rules with an in-memory document and several
   clients (`scripts/sync-test.mjs`): parallel lessons, a fetch with nothing to save, a change during a save, account switch, a guest's
   progress, a mistake fixed offline, deletion from a second device, a reset, and the older bookkeeping.
+  `npm run test:state` (also part of `npm run verify`, `scripts/state-test.mjs`) covers the addresses and the check
+  of imported files.
 
 ## Run it locally
 

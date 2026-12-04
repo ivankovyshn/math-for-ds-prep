@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify.mjs && node scripts/sync-test.mjs",
-    "test:sync": "node scripts/sync-test.mjs"
+    "verify": "node scripts/verify.mjs && node scripts/sync-test.mjs && node scripts/state-test.mjs",
+    "test:sync": "node scripts/sync-test.mjs",
+    "test:state": "node scripts/state-test.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
