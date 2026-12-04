@@ -181,9 +181,12 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
             // A passed lesson stays open even if an earlier one is not passed (possible after a testing unlock).
             const earned = li === 0 || !!m.freeOrder || !!passed || !!completed[lessonKey(lessons[li - 1].id)];
             const forTesting = !earned && testerOpen(lessonKey(l.id)); // TESTER: lecture, practice and extra all open
-            const unlocked = earned || forTesting;
             const read = !!lecturesRead[l.id];
             const extra = !!extraUnlocked[l.id] && l.extra.length > 0;
+            // A started lesson stays open too. Testing unlocks stay on their own device, while the lecture read
+            // and the practice that follow it come with the progress to every device signed in to the profile.
+            const started = read || !!extraUnlocked[l.id];
+            const unlocked = earned || started || forTesting;
             const isNext = earned && !passed;
             const primary = () => (!read ? onOpenLecture(l.id) : extra && !passed ? onStartExtra(l.id) : onStartPractice(l.id));
             const status = !unlocked

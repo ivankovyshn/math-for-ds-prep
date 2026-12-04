@@ -6,14 +6,14 @@
  * sync.ts, which this file runs with Firestore):
  *   • any change here is saved there a moment later (and again when the connection comes back), merged in one
  *     transaction with whatever another device saved meanwhile;
- *   • when the page is opened or comes back into view, the profile copy is fetched and taken (merged, if this
- *     browser has unsaved changes);
+ *   • when the page is opened, comes back into view or gets the focus, and every minute while it is in view, the
+ *     profile copy is fetched and taken (merged, if this browser has unsaved changes);
  *   • a reset or import replaces the copy as a whole; a copy deleted on another device signs this one out.
  * The theme stays per device. Tester unlocks are not synced.
  */
 import { initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut as authSignOut, type User } from 'firebase/auth';
-import { deleteDoc, doc, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore/lite';
+import { deleteDoc, doc, getDoc, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore/lite';
 import { FIREBASE_CONFIG } from '../firebase.config.ts';
 import { PROGRESS_SCHEMA, cleanProgress, emptyProgress, useProgress, type ProgressData } from '../store/useProgress.ts';
 import { readFlag, useAccount } from './account.ts';
@@ -26,9 +26,14 @@ const progressDoc = (uid: string) => doc(db, 'progress', uid);
 
 /** Wait this long after the last change before saving, so that a session's answers go out together. */
 const SAVE_DELAY_MS = 1500;
+/** While the page is in view, fetch the profile copy this often, so that another device's progress shows without a reload. */
+const PULL_EVERY_MS = 60_000;
+/** A focus right after a sync (switching tabs fires both visibilitychange and focus) does not fetch again. */
+const PULL_GAP_MS = 5_000;
 
 let applyingRemote = false;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let lastSync = 0;
 
 const engine = createSync({
   transact: (uid, step) =>
@@ -38,6 +43,10 @@ const engine = createSync({
       const out = step(snap.exists() ? (snap.data() as ProfileDoc) : null);
       if (out) tx.set(ref, { ...out, updatedAt: serverTimestamp() });
     }),
+  read: async (uid) => {
+    const snap = await getDoc(progressDoc(uid));
+    return snap.exists() ? (snap.data() as ProfileDoc) : null;
+  },
   getLocal: () => useProgress.getState(),
   setLocal: (data) => {
     applyingRemote = true;
@@ -58,6 +67,7 @@ function failed(e: unknown) {
 /** Runs one sync (or the first one after signing in) and shows how it went. */
 async function report(job: () => Promise<SyncResult>) {
   clearTimeout(saveTimer);
+  lastSync = Date.now();
   try {
     if (readFlag()?.dirty) useAccount.setState({ sync: 'saving' });
     const result = await job();
@@ -98,12 +108,19 @@ export function init() {
     saveTimer = setTimeout(() => void report(engine.sync), SAVE_DELAY_MS);
   });
 
-  const refresh = () => {
-    if (!engine.uid) return;
-    if (readFlag()?.dirty && document.visibilityState === 'hidden') void report(engine.sync); // leaving: save what is pending
-    else if (document.visibilityState === 'visible') void report(engine.sync);
+  /** Fetches the profile copy while the page is in view (saving what is pending, if anything). */
+  const pull = () => {
+    if (engine.uid && document.visibilityState === 'visible' && Date.now() - lastSync > PULL_GAP_MS) void report(engine.sync);
   };
-  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('visibilitychange', () => {
+    if (!engine.uid) return;
+    if (document.visibilityState === 'hidden') {
+      if (readFlag()?.dirty) void report(engine.sync); // leaving: save what is pending
+    } else void report(engine.sync);
+  });
+  // On a computer the page often stays in view while the learner works on the phone: no visibilitychange then.
+  window.addEventListener('focus', pull);
+  setInterval(pull, PULL_EVERY_MS);
   window.addEventListener('online', () => engine.uid && void report(engine.sync));
 }
 

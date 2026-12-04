@@ -25,8 +25,19 @@ function makeServer() {
   const docs = new Map();
   const versions = new Map();
   const version = (uid) => versions.get(uid) ?? 0;
-  return {
+  const server = {
+    /** Transactions and plain reads run so far. */
+    transactions: 0,
+    reads: 0,
+    async read(uid, online) {
+      if (!online()) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+      server.reads++;
+      const doc = docs.has(uid) ? { ...docs.get(uid) } : null;
+      await tick();
+      return doc;
+    },
     async transact(uid, step, online) {
+      server.transactions++;
       for (let attempt = 0; attempt < 5; attempt++) {
         if (!online()) throw Object.assign(new Error('offline'), { code: 'unavailable' });
         const seen = version(uid);
@@ -55,6 +66,7 @@ function makeServer() {
       return Object.keys(JSON.parse(docs.get(uid).json).mistakes).sort();
     },
   };
+  return server;
 }
 
 function makeClient(server) {
@@ -63,6 +75,7 @@ function makeClient(server) {
   let online = true;
   const engine = createSync({
     transact: (uid, step) => server.transact(uid, step, () => online),
+    read: (uid) => server.read(uid, () => online),
     getLocal: () => state,
     setLocal: (data) => (state = { ...state, ...synced(data) }),
     storage,
@@ -128,6 +141,31 @@ test('two devices finish different lessons at the same time: both lessons are ke
   phone.complete('sm-04');
   await phone.sync();
   assert.deepEqual(server.lessons('u'), ['sm-01', 'sm-02', 'sm-03', 'sm-04']);
+});
+
+test('a device with nothing to save fetches the profile with a plain read; a change during it is kept', async () => {
+  const server = makeServer();
+  const laptop = makeClient(server);
+  const phone = makeClient(server);
+  await laptop.signIn('u');
+  await phone.signIn('u');
+  phone.complete('sm-01');
+  await phone.sync();
+  const transactions = server.transactions;
+  await laptop.sync(); // the laptop page stays in view: the minute's fetch
+  assert.equal(server.transactions, transactions);
+  assert.deepEqual(laptop.lessons, ['sm-01']);
+
+  phone.complete('sm-02');
+  await phone.sync();
+  const fetching = laptop.sync();
+  laptop.complete('sm-03'); // while the profile copy is on its way
+  await fetching;
+  assert.deepEqual(laptop.lessons, ['sm-01', 'sm-02', 'sm-03']);
+  await laptop.sync(); // saved in a transaction
+  assert.deepEqual(server.lessons('u'), ['sm-01', 'sm-02', 'sm-03']);
+  await phone.sync();
+  assert.deepEqual(phone.lessons, ['sm-01', 'sm-02', 'sm-03']);
 });
 
 test('a change made while a save is running is kept and saved next', async () => {

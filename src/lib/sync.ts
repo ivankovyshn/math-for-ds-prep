@@ -25,6 +25,8 @@ export interface ProfileDoc {
 export interface SyncDeps {
   /** Runs `step` on the document in one transaction; it may run again if the document changed meanwhile. What it returns is written. */
   transact(uid: string, step: (doc: ProfileDoc | null) => ProfileDoc | null): Promise<void>;
+  /** Reads the document; enough when this browser has nothing to save (a transaction costs a read and a commit). */
+  read(uid: string): Promise<ProfileDoc | null>;
   getLocal(): ProgressData;
   /** Puts progress from the profile (or merged with it) into this browser; not counted as the learner's change. */
   setLocal(data: Synced): void;
@@ -117,10 +119,19 @@ export function createSync(d: SyncDeps) {
       if (!id) return 'idle';
       const at = changes;
       let outcome: Outcome | undefined;
-      await d.transact(id, (doc) => {
+      const f = flag();
+      if (f?.known && !f.dirty && !f.replace) {
+        // Nothing to save: fetching the profile copy is enough. Should a change come in meanwhile and the copy
+        // need writing after all, the transaction below does it.
+        const doc = await d.read(id);
         outcome = reconcile(d.getLocal(), doc, flag(), d);
-        return outcome.kind === 'synced' ? outcome.write : null;
-      });
+        if (outcome.kind === 'synced' && outcome.write) outcome = undefined;
+      }
+      if (!outcome)
+        await d.transact(id, (doc) => {
+          outcome = reconcile(d.getLocal(), doc, flag(), d);
+          return outcome.kind === 'synced' ? outcome.write : null;
+        });
       if (uid !== id || !outcome) return 'idle';
       if (outcome.kind === 'deleted') {
         uid = null;

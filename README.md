@@ -66,8 +66,9 @@ Runs entirely in the browser. No account, no server, no API keys.
 - **Module Test** — 8 mixed questions from the whole module, unlocked after every lesson is passed.
 - **Unlock (temporary, for testing)** — every locked lesson and module test has an Unlock button that opens it,
   with its practice and extra practice, without passing what comes before it. Settings → Testing locks them
-  again. It is kept apart from progress (not exported). To remove it, set `TESTER_UNLOCK = false` in
-  `src/tester.ts`, or delete that file and the lines marked `TESTER`.
+  again. It is kept apart from progress (not exported or synced). A lesson once started (lecture read) stays open
+  on every device signed in to the profile, though, since its progress comes along. To remove it, set
+  `TESTER_UNLOCK = false` in `src/tester.ts`, or delete that file and the lines marked `TESTER`.
 - **Mistakes** — every missed question is queued. It leaves the queue after two correct answers in a row.
   A module shows 100 % only when its path is finished *and* its queue is empty (99 % until then); its card
   then offers that module's own missed questions.
@@ -114,8 +115,9 @@ Authentication → Settings → Authorized domains.
   store. Every sync is one Firestore transaction: read the profile copy, decide, write. The browser stays the
   working copy and works offline. A change is saved 1.5 s later (and again when the connection returns), merged by
   `mergeProgress` (`src/lib/mergeProgress.ts`) with whatever another device saved meanwhile, so two devices used at
-  the same time both keep their work. When the page opens or comes back into view, the profile copy is fetched
-  and taken (merged, if this browser has unsaved changes).
+  the same time both keep their work. When the page opens, comes back into view or gets the focus, and every minute
+  while it is in view, the profile copy is fetched and taken (merged, if this browser has unsaved changes); with
+  nothing to save, that is a plain read, not a transaction.
 - A mistake cleared in Review is remembered with its time (`mistakesCleared`), so an older copy of it on another
   device or in the profile does not reopen it; a new miss does.
 - A reset or an import replaces the profile copy as a whole and raises its `epoch`; other devices then take the new
@@ -127,7 +129,7 @@ Authentication → Settings → Authorized domains.
   "Delete the copy in your profile" removes the Firestore document and signs out; another device signed in to
   the same profile notices the copy is gone at its next sync and signs out too, instead of saving it again.
 - `npm run test:sync` (part of `npm run verify`) runs these rules with an in-memory document and several
-  clients (`scripts/sync-test.mjs`): parallel lessons, a change during a save, account switch, a guest's
+  clients (`scripts/sync-test.mjs`): parallel lessons, a fetch with nothing to save, a change during a save, account switch, a guest's
   progress, a mistake fixed offline, deletion from a second device, a reset, and the older bookkeeping.
 
 ## Run it locally
