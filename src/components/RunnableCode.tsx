@@ -136,7 +136,7 @@ function SmallButton(p: { onClick: () => void; disabled?: boolean; primary?: boo
       aria-label={p.label}
       title={p.label}
       className={`flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-4 px-3 text-sm font-extrabold transition-transform enabled:active:translate-y-[2px] enabled:active:border-b-2 disabled:opacity-60 ${
-        p.primary ? 'border-black/25 bg-accent text-white' : 'border-line bg-surface text-fg'
+        p.primary ? 'border-accent-fill-deep bg-accent-fill text-white' : 'border-line bg-surface text-fg'
       }`}
     >
       {p.children}

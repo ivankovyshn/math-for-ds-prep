@@ -1,5 +1,6 @@
-// The address of a place in the course (src/lib/route.ts) and the check of imported progress files
-// (src/lib/progressCheck.ts). Run with:  npm run test:state   (also part of npm run verify)
+// The address of a place in the course (src/lib/route.ts), the next step on the dashboard (src/lib/nextStep.ts)
+// and the check of imported progress files (src/lib/progressCheck.ts).
+// Run with:  npm run test:state   (also part of npm run verify)
 import assert from 'node:assert/strict';
 
 /** localStorage for Node: the progress store module needs one when it is imported. */
@@ -10,6 +11,10 @@ const { parseRoute, routeHash } = await import('../src/lib/route.ts');
 const { checkProgress, readProgressFile, MAX_FILE_BYTES } = await import('../src/lib/progressCheck.ts');
 const { PROGRESS_SCHEMA } = await import('../src/store/useProgress.ts');
 const { LESSON_BY_ID } = await import('../src/data/questions.ts');
+
+const { nextStep } = await import('../src/lib/nextStep.ts');
+const { LESSONS, lessonsOf } = await import('../src/data/questions.ts');
+const { MODULES } = await import('../src/data/modules.ts');
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -42,6 +47,52 @@ test('an address that names nothing in the course is not a place', () => {
   for (const hash of ['#all', '#/lecture/nope', '#/lecture/la-03/0', '#/lecture/la-03/x', '#/practice/la-03/2', '#/test/nope', '#/review/x', '#/lecture/constructor', '#/test/__proto__', '#/somewhere'])
     assert.equal(parseRoute(hash), null, hash);
   for (const hash of ['', '#', '#/']) assert.deepEqual(parseRoute(hash), { name: 'home' });
+});
+
+// ── The next step (Start / Continue card) ─────────────────────────────────────────────────────────────────────
+
+const progress = (passed = [], read = [], extra = []) => ({
+  completedNodes: Object.fromEntries(passed.map((k) => [k.includes(':') ? k : `lesson:${k}`, { bestCorrect: 6, total: 6, completedAt: '2026-12-01T10:00:00Z' }])),
+  lecturesRead: Object.fromEntries(read.map((id) => [id, '2026-12-01T10:00:00Z'])),
+  extraUnlocked: Object.fromEntries(extra.map((id) => [id, '2026-12-01T10:00:00Z'])),
+});
+const place = (lessonId, section = 0) => ({ lessonId, section, picks: {} });
+const locked = () => false;
+const la = lessonsOf('linalg').map((l) => l.id);
+
+test('a newcomer starts with the first lecture of the course', () => {
+  assert.deepEqual(nextStep(progress(), null, locked), { kind: 'lecture', lessonId: LESSONS[0].id, section: 0, resume: false });
+});
+
+test('a lecture left part-way continues at its section; then practice, or extra practice after a failed one', () => {
+  const before = progress([la[1]]);
+  assert.deepEqual(nextStep(before, place(la[2], 3), locked), { kind: 'lecture', lessonId: la[2], section: 3, resume: true });
+  assert.deepEqual(nextStep(before, place(la[2], 0), locked), { kind: 'lecture', lessonId: la[2], section: 0, resume: true });
+  assert.deepEqual(nextStep(progress([la[1]], [la[2]]), place(la[2], 3), locked), { kind: 'practice', lessonId: la[2] });
+  assert.deepEqual(nextStep(progress([la[1]], [la[2]], [la[2]]), place(la[2]), locked), { kind: 'extra', lessonId: la[2] });
+});
+
+test('after a passed lesson comes the next one of its module, and the module test after the last', () => {
+  assert.deepEqual(nextStep(progress([la[1], la[2]], [la[2]]), place(la[2]), locked), { kind: 'lecture', lessonId: la[3], section: 0, resume: false });
+  assert.deepEqual(nextStep(progress(la, la), place(la.at(-1)), locked), { kind: 'test', moduleId: 'linalg' });
+});
+
+test('a place that no longer fits (locked after a reset, or unknown) gives way to the course order', () => {
+  const first = { kind: 'lecture', lessonId: LESSONS[0].id, section: 0, resume: false };
+  assert.deepEqual(nextStep(progress(), place(la[5], 2), locked), first);
+  assert.deepEqual(nextStep(progress(), place('zz-99', 2), locked), first);
+  const school = lessonsOf('school').map((l) => l.id);
+  assert.deepEqual(nextStep(progress(school.filter((id) => id !== school[2])), null, locked), { kind: 'lecture', lessonId: school[2], section: 0, resume: false });
+});
+
+test('a lesson opened for testing on this device is continued too', () => {
+  const tester = (key) => key === `lesson:${la[6]}`;
+  assert.deepEqual(nextStep(progress(), place(la[6], 1), tester), { kind: 'lecture', lessonId: la[6], section: 1, resume: true });
+});
+
+test('with every lesson and module test passed there is no next step', () => {
+  const all = [...LESSONS.map((l) => l.id), ...MODULES.filter((m) => lessonsOf(m.id).length).map((m) => `boss:${m.id}`)];
+  assert.equal(nextStep(progress(all, LESSONS.map((l) => l.id)), place(la[0]), locked), null);
 });
 
 // ── Imported files ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -152,5 +203,5 @@ for (const [name, fn] of tests) {
     console.log(`  ✗ ${name}\n    ${e.message.split('\n').join('\n    ')}`);
   }
 }
-console.log(failed ? `\n${failed} of ${tests.length} address and import tests failed.` : `\nAll ${tests.length} address and import tests passed.`);
+console.log(failed ? `\n${failed} of ${tests.length} address, next-step and import tests failed.` : `\nAll ${tests.length} address, next-step and import tests passed.`);
 process.exit(failed ? 1 : 0);

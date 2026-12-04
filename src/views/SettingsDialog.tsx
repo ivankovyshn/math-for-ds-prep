@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Coffee, Download, Lock, Trash2, Upload, X } from 'lucide-react';
 import { exportProgress, useProgress } from '../store/useProgress.ts';
 import { MAX_FILE_BYTES, readProgressFile } from '../lib/progressCheck.ts';
+import { clearPlace } from '../lib/place.ts';
 import { Button, ButtonLink, IconButton } from '../components/ui.tsx';
 import { SUPPORT_URL } from '../components/Support.tsx';
 import { AccountSection } from '../components/Account.tsx';
@@ -40,6 +41,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
       if (!window.confirm(`Replace the progress ${where} with this file?\n\nThe file has ${checked.summary}.`)) return;
       markReplaced();
       useProgress.getState().importData(checked.data);
+      clearPlace();
       setMessage('Progress imported.');
     } catch {
       setMessage('The file could not be read. The progress here was not changed.');
@@ -53,6 +55,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
     if (window.confirm(`Delete all progress (streak, completed lessons, mistakes)${where}? This cannot be undone.`)) {
       markReplaced();
       useProgress.getState().reset();
+      clearPlace();
       useTesterUnlocks.getState().relockAll(); // TESTER
       setMessage('Progress reset.');
     }

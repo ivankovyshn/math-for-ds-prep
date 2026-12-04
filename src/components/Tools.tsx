@@ -272,7 +272,7 @@ const KEY_LOOK: Record<CalcKey['kind'], string> = {
   fn: 'border-line bg-bg font-mono text-sm text-muted hover:text-fg',
   digit: 'border-line bg-surface2 text-lg text-fg',
   op: 'border-line bg-bg text-lg text-accent',
-  equals: 'border-primary-deep bg-primary text-xl text-white',
+  equals: 'border-primary-fill-deep bg-primary-fill text-xl text-white',
 };
 
 function Calculator({ compact }: { compact: boolean }) {
@@ -370,7 +370,7 @@ function Calculator({ compact }: { compact: boolean }) {
         aria-label={shown === key ? (key.aria ?? key.label) : shown.label}
         aria-pressed={key.k === 'inv' ? inv : undefined}
         className={`flex min-w-0 items-center justify-center rounded-xl border-2 border-b-4 font-extrabold transition-transform active:translate-y-[2px] active:border-b-2 ${
-          active ? 'border-accent-deep bg-accent font-mono text-sm text-white' : KEY_LOOK[key.kind]
+          active ? 'border-accent-fill-deep bg-accent-fill font-mono text-sm text-white' : KEY_LOOK[key.kind]
         }`}
       >
         {key.k === 'back' ? <Delete size={20} /> : shown.label}

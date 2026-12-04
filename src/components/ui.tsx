@@ -3,11 +3,12 @@ import { motion } from 'framer-motion';
 
 type Tone = 'primary' | 'accent' | 'danger' | 'neutral';
 
+/** White text sits on the darker -fill colours (index.css), and a hover darkens them further, never lightens. */
 const tones: Record<Tone, string> = {
-  primary: 'bg-primary text-white border-primary-deep',
-  accent: 'bg-accent text-white border-accent-deep',
-  danger: 'bg-danger text-white border-danger-deep',
-  neutral: 'bg-surface text-fg border-line',
+  primary: 'bg-primary-fill text-white border-primary-fill-deep hover:brightness-95',
+  accent: 'bg-accent-fill text-white border-accent-fill-deep hover:brightness-95',
+  danger: 'bg-danger-fill text-white border-danger-fill-deep hover:brightness-95',
+  neutral: 'bg-surface text-fg border-line hover:brightness-110',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -24,7 +25,7 @@ export function Button({ tone = 'primary', full, className = '', children, ...re
   return (
     <button
       {...rest}
-      className={`${buttonShape} enabled:hover:brightness-110 enabled:active:translate-y-[2px] enabled:active:border-b-2 disabled:border-line disabled:bg-surface2 disabled:text-muted ${tones[tone]} ${full ? 'w-full' : ''} ${className}`}
+      className={`${buttonShape} enabled:active:translate-y-[2px] enabled:active:border-b-2 disabled:border-line disabled:bg-surface2 disabled:text-muted disabled:hover:brightness-100 ${tones[tone]} ${full ? 'w-full' : ''} ${className}`}
     >
       {children}
     </button>
@@ -38,7 +39,7 @@ export function ButtonLink({ tone = 'primary', full, href, children }: { tone?: 
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${buttonShape} hover:brightness-110 active:translate-y-[2px] active:border-b-2 ${tones[tone]} ${full ? 'w-full' : ''}`}
+      className={`${buttonShape} active:translate-y-[2px] active:border-b-2 ${tones[tone]} ${full ? 'w-full' : ''}`}
     >
       {children}
     </a>

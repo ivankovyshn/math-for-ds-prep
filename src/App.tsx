@@ -10,6 +10,7 @@ import { Quiz } from './views/Quiz.tsx';
 import { QuestionBrowser } from './views/QuestionBrowser.tsx';
 import { lessonAccess, testAccess } from './lib/access.ts';
 import { parseRoute, routeUrl, type Route } from './lib/route.ts';
+import { notePlace, readPlace } from './lib/place.ts';
 import { testerOpenNow } from './tester.ts'; // TESTER
 
 /** `run` changes on every (re)start so that the view remounts with fresh state. */
@@ -141,9 +142,20 @@ export default function App() {
     else history.replaceState(history.state, '', url);
     setView(next);
   };
-  const openLecture = (lessonId: string) => go(lectureView(lessonId));
-  const startPractice = (lessonId: string) => go(practiceView(lessonId));
-  const startExtra = (lessonId: string) => go(extraView(lessonId));
+  /** A lecture not read yet opens where the learner left it; a read one, from the start. */
+  const openLecture = (lessonId: string) => {
+    const place = readPlace();
+    const resume = place?.lessonId === lessonId && !useProgress.getState().lecturesRead[lessonId];
+    go(lectureView(lessonId, resume ? place.section : 0, resume));
+  };
+  const startPractice = (lessonId: string) => {
+    notePlace(lessonId);
+    go(practiceView(lessonId));
+  };
+  const startExtra = (lessonId: string) => {
+    notePlace(lessonId);
+    go(extraView(lessonId));
+  };
   const startTest = (moduleId: ModuleId) => go(testView(moduleId));
   const startMistakes = (moduleId?: ModuleId) => go(mistakesView(moduleId));
   const startReview = () => go(reviewView());

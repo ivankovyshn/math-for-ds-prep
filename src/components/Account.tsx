@@ -24,7 +24,7 @@ function Avatar({ size = 36 }: { size?: number }) {
     return <img src={user.photo} alt="" width={size} height={size} referrerPolicy="no-referrer" onError={() => setBroken(true)} className="rounded-full" />;
   const initial = (user?.name ?? user?.email ?? '?').trim().charAt(0).toUpperCase();
   return (
-    <span style={{ width: size, height: size }} className="flex items-center justify-center rounded-full bg-accent text-sm font-extrabold text-white">
+    <span style={{ width: size, height: size }} className="flex items-center justify-center rounded-full bg-accent-fill text-sm font-extrabold text-white">
       {initial}
     </span>
   );

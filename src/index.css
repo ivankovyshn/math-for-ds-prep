@@ -21,6 +21,12 @@
   --color-warn-deep: var(--c-warn-deep);
   --color-warn-ink: var(--c-warn-ink);
   --color-primary-ink: var(--c-primary-ink);
+  --color-primary-fill: var(--c-primary-fill);
+  --color-primary-fill-deep: var(--c-primary-fill-deep);
+  --color-accent-fill: var(--c-accent-fill);
+  --color-accent-fill-deep: var(--c-accent-fill-deep);
+  --color-danger-fill: var(--c-danger-fill);
+  --color-danger-fill-deep: var(--c-danger-fill-deep);
   --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
@@ -46,6 +52,17 @@
   /* Text in the warn and primary colours: the same hue, dark enough to read on a light background. */
   --c-warn-ink: var(--c-warn);
   --c-primary-ink: var(--c-primary);
+  /*
+   * Fills behind white text (buttons, answer badges, calculator keys): darker than the bright colours, so that the
+   * text has at least 4.5:1 contrast (WCAG AA) in both themes; -deep is the button's pressable bottom edge.
+   * The bright colours stay for ticks, progress bars, icons and borders.
+   */
+  --c-primary-fill: #378200;
+  --c-primary-fill-deep: #2a6300;
+  --c-accent-fill: #1a6fc0;
+  --c-accent-fill-deep: #13508c;
+  --c-danger-fill: #c93a44;
+  --c-danger-fill-deep: #93222b;
   --c-violet: #b892ff;
   --c-code-kw: #ff8ad1;
   --c-code-num: #ffc234;
@@ -63,11 +80,12 @@
   --c-primary: #4bb000;
   --c-primary-deep: #378200;
   --c-primary-soft: rgba(75, 176, 0, 0.13);
-  --c-accent: #1c8be6;
-  --c-accent-deep: #1269b3;
+  /* Accent and danger are also text colours (links, hints, wrong answers): dark enough for 4.5:1 here. */
+  --c-accent: #1668b5;
+  --c-accent-deep: #104f8a;
   --c-accent-soft: rgba(28, 139, 230, 0.12);
-  --c-danger: #e5394a;
-  --c-danger-deep: #b3243a;
+  --c-danger: #c2343f;
+  --c-danger-deep: #93222b;
   --c-danger-soft: rgba(229, 57, 74, 0.1);
   --c-warn: #e6a100;
   --c-warn-deep: #b37d00;

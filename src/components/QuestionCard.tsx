@@ -50,11 +50,11 @@ export function OptionList({ options, selectedId, onSelect, revealCorrectId, dis
               ? 'border-accent bg-accent-soft'
               : 'border-line bg-surface enabled:hover:bg-surface2';
         const badge = isCorrect
-          ? 'border-primary bg-primary text-white'
+          ? 'border-primary-fill bg-primary-fill text-white'
           : isWrongPick
-            ? 'border-danger bg-danger text-white'
+            ? 'border-danger-fill bg-danger-fill text-white'
             : selected
-              ? 'border-accent bg-accent text-white'
+              ? 'border-accent-fill bg-accent-fill text-white'
               : 'border-line text-muted';
         return (
           <motion.button

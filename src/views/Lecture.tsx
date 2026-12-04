@@ -17,14 +17,15 @@ import { Button, IconButton, Kbd, ProgressBar } from '../components/ui.tsx';
 import { isToolsEvent, ToolButtons, ToolsPanel } from '../components/Tools.tsx';
 import { GlossaryScope } from '../components/Glossary.tsx';
 import { enterOnControl } from '../lib/keys.ts';
+import { readPlace, savePlace } from '../lib/place.ts';
 
 interface Props {
   lesson: Lesson;
   /** Number of the lesson inside its module, for the header. */
   number: number;
-  /** The section to start at (from the address, after a reload). */
+  /** The section to start at (where the learner left off, or from the address after a reload). */
   section?: number;
-  /** Back at this lecture after a reload or Back: the quick checks answered in this tab keep their answers. */
+  /** Back where the learner left off (Continue, a reload, Back): the quick checks answered keep their answers. */
   resume?: boolean;
   /** Called with the section shown, to keep it in the address. */
   onSection?: (section: number) => void;
@@ -34,24 +35,17 @@ interface Props {
   onOpenLecture?: (lessonId: string) => void;
 }
 
-/** The quick checks answered in the lecture open in this tab, so that a reload keeps them (sessionStorage). */
-const CHECKS_KEY = 'mathds-lecture-checks';
-
-/** The answers kept for this lesson's quick checks: only checks it has, with options they have. */
+/** The answers kept for this lesson's quick checks (lib/place.ts): only checks it has, with options they have. */
 function keptPicks(lesson: Lesson): Record<string, string> {
-  try {
-    const kept = JSON.parse(sessionStorage.getItem(CHECKS_KEY) ?? 'null') as { lessonId?: string; picks?: Record<string, unknown> } | null;
-    if (kept?.lessonId !== lesson.id || !kept.picks) return {};
-    const picks: Record<string, string> = {};
-    for (const b of lesson.lecture.flatMap((s) => s.blocks)) {
-      if (b.kind !== 'quiz') continue;
-      const pick = kept.picks[b.id];
-      if (b.options.some((o) => o.id === pick)) picks[b.id] = pick as string;
-    }
-    return picks;
-  } catch {
-    return {};
+  const place = readPlace();
+  if (place?.lessonId !== lesson.id) return {};
+  const picks: Record<string, string> = {};
+  for (const b of lesson.lecture.flatMap((s) => s.blocks)) {
+    if (b.kind !== 'quiz') continue;
+    const pick = place.picks[b.id];
+    if (b.options.some((o) => o.id === pick)) picks[b.id] = pick;
   }
+  return picks;
 }
 
 /**
@@ -75,12 +69,8 @@ export function Lecture({ lesson, number, section: startAt = 0, resume = false, 
   const pending = section.blocks.filter((b) => b.kind === 'quiz' && !picks[b.id]).length;
 
   useEffect(() => {
-    try {
-      sessionStorage.setItem(CHECKS_KEY, JSON.stringify({ lessonId: lesson.id, picks }));
-    } catch {
-      // Storage full or blocked: a reload then asks the quick checks again.
-    }
-  }, [lesson.id, picks]);
+    savePlace({ lessonId: lesson.id, section: idx, picks });
+  }, [lesson.id, idx, picks]);
 
   const reportSection = useRef(onSection);
   reportSection.current = onSection;

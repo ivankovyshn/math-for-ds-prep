@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Dumbbell, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Crown, Dumbbell, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target } from 'lucide-react';
 import type { Lesson, ModuleId } from '../types.ts';
-import { TEST_QUESTIONS, MODULES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
-import { LESSONS, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
+import { TEST_QUESTIONS, MODULES, MODULE_BY_ID, PRACTICE_MAX_MISTAKES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
+import { LESSONS, LESSON_BY_ID, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
 import { useProgress, type ProgressData } from '../store/useProgress.ts';
 import { lessonAccess, testAccess } from '../lib/access.ts';
+import { nextStep, type NextStep } from '../lib/nextStep.ts';
+import { readPlace } from '../lib/place.ts';
 import { ModuleIcon, moduleColor } from '../components/ModuleIcon.tsx';
 import { IconButton } from '../components/ui.tsx';
 import { SettingsDialog } from './SettingsDialog.tsx';
@@ -34,6 +36,16 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
 
   const mistakeIds = Object.keys(mistakes).filter((id) => QUESTION_BY_ID[id]);
   const passedLessons = LESSONS.filter((l) => completed[lessonKey(l.id)]).length;
+  const testerOpen = useTesterOpen(); // TESTER
+  const place = readPlace();
+  const step = nextStep({ completedNodes: completed, lecturesRead, extraUnlocked }, place, testerOpen);
+  const newcomer = !place && !Object.keys(completed).length && !Object.keys(lecturesRead).length;
+  const openStep = (s: NextStep) => {
+    if (s.kind === 'test') onStartTest(s.moduleId);
+    else if (s.kind === 'lecture') onOpenLecture(s.lessonId);
+    else if (s.kind === 'extra') onStartExtra(s.lessonId);
+    else onStartPractice(s.lessonId);
+  };
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-16">
@@ -53,6 +65,8 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
           <SettingsIcon size={20} />
         </IconButton>
       </header>
+
+      {step && <NextStepCard step={step} newcomer={newcomer} onOpen={() => openStep(step)} />}
 
       {/* Quick actions */}
       <div className="mb-8 mt-2 grid grid-cols-2 gap-3">
@@ -335,6 +349,42 @@ function StepChip(p:{ label: string; active: boolean; done: boolean; disabled?: 
   );
 }
 
+/** Where to go next: the first lesson for a newcomer, else the lesson in progress or the one after it. */
+function NextStepCard({ step, newcomer, onOpen }: { step: NextStep; newcomer: boolean; onOpen: () => void }) {
+  const moduleId = step.kind === 'test' ? step.moduleId : LESSON_BY_ID[step.lessonId].moduleId;
+  const m = MODULE_BY_ID[moduleId];
+  const where = `Module ${MODULES.indexOf(m)}`;
+  let eyebrow: string, title: string, detail: string, action: string;
+  if (step.kind === 'test') {
+    [eyebrow, title, detail, action] = ['Next', `${m.title} · Module Test`, `${where} · ${TEST_QUESTIONS} mixed questions from the whole module`, 'Start'];
+  } else {
+    const lesson = LESSON_BY_ID[step.lessonId];
+    const at = `${where} · Lesson ${lessonsOf(moduleId).indexOf(lesson) + 1}`;
+    title = lesson.title;
+    if (step.kind === 'lecture' && step.resume) [eyebrow, detail, action] = ['Continue', `${at} · lecture, section ${step.section + 1} of ${lesson.lecture.length}`, 'Continue'];
+    else if (step.kind === 'lecture') [eyebrow, detail, action] = [newcomer ? 'Start here' : 'Next lesson', `${at} · ${lesson.minutes}-minute lecture, then ${lesson.questions.length} questions`, 'Start'];
+    else if (step.kind === 'extra') [eyebrow, detail, action] = ['Continue', `${at} · extra practice: ${lesson.extra.length} questions to pass this lesson`, 'Continue'];
+    else [eyebrow, detail, action] = ['Continue', `${at} · practice: ${lesson.questions.length} questions, at most ${PRACTICE_MAX_MISTAKES} mistake${PRACTICE_MAX_MISTAKES === 1 ? '' : 's'}`, 'Practise'];
+  }
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="mb-3 mt-2 flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 border-line bg-surface p-3.5 text-left transition-transform hover:bg-surface2 active:translate-y-[2px] active:border-b-2"
+    >
+      <ModuleIcon id={moduleId} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-extrabold uppercase tracking-wider text-primary-ink">{eyebrow}</span>
+        <span className="block font-extrabold leading-tight">{title}</span>
+        <span className="block text-sm text-muted">{detail}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-b-4 border-primary-fill-deep bg-primary-fill px-3 py-2 text-sm font-extrabold uppercase tracking-wide text-white">
+        {action} <ArrowRight size={16} strokeWidth={3} />
+      </span>
+    </button>
+  );
+}
+
 function ActionCard(p: { onClick: () => void; disabled?: boolean; icon: ReactNode; tone: 'danger' | 'accent'; title: string; text: string; badge?: number }) {
   const tone = p.tone === 'danger' ? 'text-danger bg-danger-soft' : 'text-accent bg-accent-soft';
   return (
@@ -350,7 +400,7 @@ function ActionCard(p: { onClick: () => void; disabled?: boolean; icon: ReactNod
         <span className="block text-sm text-muted">{p.text}</span>
       </span>
       {p.badge !== undefined && (
-        <span className="absolute right-3 top-3 flex h-7 min-w-7 items-center justify-center rounded-full bg-danger px-1.5 text-sm font-extrabold text-white">{p.badge}</span>
+        <span className="absolute right-3 top-3 flex h-7 min-w-7 items-center justify-center rounded-full bg-danger-fill px-1.5 text-sm font-extrabold text-white">{p.badge}</span>
       )}
     </button>
   );
