@@ -11,7 +11,7 @@ import { QuestionBrowser } from './views/QuestionBrowser.tsx';
 import { lessonAccess, testAccess } from './lib/access.ts';
 import { parseRoute, routeUrl, type Route } from './lib/route.ts';
 import { notePlace, readPlace } from './lib/place.ts';
-import { testerOpenNow } from './tester.ts'; // TESTER
+import { takeTesterAddress, testerOpenNow } from './tester.ts'; // TESTER
 
 /** `run` changes on every (re)start so that the view remounts with fresh state. */
 type View =
@@ -84,6 +84,7 @@ function viewOfRoute(r: Route): View | null {
 
 /** The view of the current address; home (with a home address) if it names nothing open. */
 function viewOfAddress(): View {
+  takeTesterAddress(window.location.hash); // TESTER: #tester turns testing mode on, then leads home
   if (window.location.hash === '#all') return HOME; // the author's page, below
   const route = parseRoute(window.location.hash);
   const view = route && viewOfRoute(route);

@@ -1,11 +1,13 @@
 // The address of a place in the course (src/lib/route.ts), the next step on the dashboard (src/lib/nextStep.ts)
-// and the check of imported progress files (src/lib/progressCheck.ts).
+// the check of imported progress files (src/lib/progressCheck.ts) and testing mode (src/tester.ts).
 // Run with:  npm run test:state   (also part of npm run verify)
 import assert from 'node:assert/strict';
 
 /** localStorage for Node: the progress store module needs one when it is imported. */
 const m = new Map();
 globalThis.localStorage = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+/** The stores (zustand persist) reach it as window.localStorage. */
+globalThis.window ??= globalThis;
 
 const { parseRoute, routeHash } = await import('../src/lib/route.ts');
 const { checkProgress, readProgressFile, MAX_FILE_BYTES } = await import('../src/lib/progressCheck.ts');
@@ -93,6 +95,37 @@ test('a lesson opened for testing on this device is continued too', () => {
 test('with every lesson and module test passed there is no next step', () => {
   const all = [...LESSONS.map((l) => l.id), ...MODULES.filter((m) => lessonsOf(m.id).length).map((m) => `boss:${m.id}`)];
   assert.equal(nextStep(progress(all, LESSONS.map((l) => l.id)), place(la[0]), locked), null);
+});
+
+// ── Testing mode ───────────────────────────────────────────────────────────────────────────────────────────────
+
+// A browser that used Unlock before it had to be turned on with #tester: its unlocks are stored, the mode is not.
+localStorage.setItem('mathds-tester-unlocks', JSON.stringify({ state: { keys: { 'lesson:la-07': true } }, version: 0 }));
+const { useTesterUnlocks, takeTesterAddress, testerOpenNow, TESTER_HASH } = await import('../src/tester.ts');
+const stored = () => JSON.parse(localStorage.getItem('mathds-tester-unlocks')).state;
+
+test('learners see no Unlock: unlocks kept from before count only once #tester turns testing mode on', () => {
+  assert.equal(useTesterUnlocks.getState().on, false);
+  assert.equal(testerOpenNow('lesson:la-07'), false);
+  for (const hash of ['', '#/', '#all', '#/lecture/la-01', '#Tester', '#tester/', '#/tester']) takeTesterAddress(hash);
+  assert.equal(testerOpenNow('lesson:la-07'), false);
+  takeTesterAddress(TESTER_HASH);
+  assert.equal(TESTER_HASH, '#tester');
+  assert.equal(testerOpenNow('lesson:la-07'), true);
+  assert.equal(testerOpenNow('lesson:la-08'), false);
+  assert.equal(stored().on, true, 'the mode is remembered in this browser');
+  assert.equal(parseRoute(TESTER_HASH), null, 'the address itself leads home');
+});
+
+test('turning testing mode off locks again what was opened with it, also after a reload', () => {
+  useTesterUnlocks.getState().unlock('boss:linalg');
+  assert.equal(testerOpenNow('boss:linalg'), true);
+  useTesterUnlocks.getState().turnOff();
+  assert.equal(testerOpenNow('boss:linalg'), false);
+  assert.deepEqual(stored(), { on: false, keys: {} });
+  takeTesterAddress(TESTER_HASH);
+  assert.equal(testerOpenNow('lesson:la-07'), false, 'turning it on again does not bring old unlocks back');
+  useTesterUnlocks.getState().turnOff();
 });
 
 // ── Imported files ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -203,5 +236,5 @@ for (const [name, fn] of tests) {
     console.log(`  ✗ ${name}\n    ${e.message.split('\n').join('\n    ')}`);
   }
 }
-console.log(failed ? `\n${failed} of ${tests.length} address, next-step and import tests failed.` : `\nAll ${tests.length} address, next-step and import tests passed.`);
+console.log(failed ? `\n${failed} of ${tests.length} address, next-step, testing-mode and import tests failed.` : `\nAll ${tests.length} address, next-step, testing-mode and import tests passed.`);
 process.exit(failed ? 1 : 0);

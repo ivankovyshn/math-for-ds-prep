@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Coffee, Download, Lock, Trash2, Upload, X } from 'lucide-react';
+import { Coffee, Download, Lock, Power, Trash2, Upload, X } from 'lucide-react';
 import { exportProgress, useProgress } from '../store/useProgress.ts';
 import { MAX_FILE_BYTES, readProgressFile } from '../lib/progressCheck.ts';
 import { clearPlace } from '../lib/place.ts';
@@ -8,7 +8,7 @@ import { Button, ButtonLink, IconButton } from '../components/ui.tsx';
 import { SUPPORT_URL } from '../components/Support.tsx';
 import { AccountSection } from '../components/Account.tsx';
 import { markReplaced, useAccount } from '../lib/account.ts';
-import { TESTER_UNLOCK, useTesterUnlocks } from '../tester.ts'; // TESTER
+import { TESTER_HASH, useTesterMode, useTesterUnlocks } from '../tester.ts'; // TESTER
 import { useDialogFocus } from '../lib/useDialogFocus.ts';
 
 /** Account and data: sign in, move progress between devices, reset. */
@@ -17,6 +17,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   const box = useRef<HTMLDivElement>(null);
   useDialogFocus(box, open, onClose);
   const [message, setMessage] = useState<string | null>(null);
+  const testerMode = useTesterMode(); // TESTER
   const testerUnlocked = useTesterUnlocks((s) => Object.keys(s.keys).length); // TESTER
   const signedIn = useAccount((s) => s.status === 'signed-in');
   const account = useAccount((s) => s.user?.email ?? s.user?.name ?? null);
@@ -98,17 +99,25 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               {message && <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm font-bold" role="status">{message}</p>}
             </section>
 
-            {TESTER_UNLOCK && ( // TESTER
+            {testerMode && ( // TESTER
               <section className="space-y-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted">Testing</h3>
                 <p className="text-sm text-muted">
+                  Testing mode is on in this browser: the Unlock button next to a locked lesson opens it without passing the
+                  lessons before it. Learners do not see it; it turns on when the course is opened with {TESTER_HASH} at the end
+                  of the address.
                   {testerUnlocked
-                    ? `Unlocked with the Unlock button: ${testerUnlocked}. Lock them again to see the normal order; lessons you passed stay passed.`
-                    : 'The Unlock button next to a locked lesson opens it without passing the lessons before it.'}
+                    ? ` Unlocked with it: ${testerUnlocked}. Lock them again to see the normal order; lessons you passed or started stay open.`
+                    : ''}
                 </p>
-                <Button full tone="neutral" disabled={!testerUnlocked} onClick={() => { useTesterUnlocks.getState().relockAll(); setMessage('Testing unlocks removed.'); }}>
-                  <Lock size={18} /> Lock them again
-                </Button>
+                <div className="flex gap-3">
+                  <Button full tone="neutral" disabled={!testerUnlocked} onClick={() => { useTesterUnlocks.getState().relockAll(); setMessage('Testing unlocks removed.'); }}>
+                    <Lock size={18} /> Lock again
+                  </Button>
+                  <Button full tone="neutral" onClick={() => { useTesterUnlocks.getState().turnOff(); setMessage(`Testing mode is off. Open the course with ${TESTER_HASH} at the end of the address to turn it on again.`); }}>
+                    <Power size={18} /> Turn off
+                  </Button>
+                </div>
               </section>
             )}
 

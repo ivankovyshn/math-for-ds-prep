@@ -64,11 +64,14 @@ Runs entirely in the browser. No account, no server, no API keys.
   teaches itself, and answer options and module tests have no definitions. The glossary is in
   `src/data/glossary.ts`; terms are found in the text automatically, so lessons need no mark-up.
 - **Module Test** — 8 mixed questions from the whole module, unlocked after every lesson is passed.
-- **Unlock (temporary, for testing)** — every locked lesson and module test has an Unlock button that opens it,
-  with its practice and extra practice, without passing what comes before it. Settings → Testing locks them
-  again. It is kept apart from progress (not exported or synced). A lesson once started (lecture read) stays open
-  on every device signed in to the profile, though, since its progress comes along. To remove it, set
-  `TESTER_UNLOCK = false` in `src/tester.ts`, or delete that file and the lines marked `TESTER`.
+- **Unlock (testing mode)** — for testers, not learners: open the course once with `#tester` at the end of the
+  address (`…/math-for-ds-prep/#tester`) and that browser shows an Unlock button on every locked lesson and module
+  test. It opens the lesson, with its practice and extra practice, without passing what comes before it.
+  Settings → Testing (shown only in testing mode) locks them again or turns the mode off, which also locks them.
+  The mode and the unlocks are per browser and kept apart from progress (not exported or synced). A lesson once
+  started (lecture read) stays open on every device signed in to the profile, though, since its progress comes
+  along. To remove the feature, set `TESTER_UNLOCK = false` in `src/tester.ts`, or delete that file and the lines
+  marked `TESTER`.
 - **Mistakes** — every missed question is queued. It leaves the queue after two correct answers in a row.
   A module shows 100 % only when its path is finished *and* its queue is empty (99 % until then); its card
   then offers that module's own missed questions.
@@ -152,7 +155,7 @@ Authentication → Settings → Authorized domains.
   clients (`scripts/sync-test.mjs`): parallel lessons, a fetch with nothing to save, a change during a save, account switch, a guest's
   progress, a mistake fixed offline, deletion from a second device, a reset, and the older bookkeeping.
   `npm run test:state` (also part of `npm run verify`, `scripts/state-test.mjs`) covers the addresses, the next
-  step on the home screen and the check of imported files.
+  step on the home screen, testing mode and the check of imported files.
 
 ## Run it locally
 

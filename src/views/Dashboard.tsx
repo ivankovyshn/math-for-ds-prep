@@ -14,7 +14,7 @@ import { SettingsDialog } from './SettingsDialog.tsx';
 import { SupportLink } from '../components/Support.tsx';
 import { AccountButton, StorageNote } from '../components/Account.tsx';
 import { StreakButton } from '../components/Streak.tsx';
-import { TESTER_UNLOCK, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
+import { useTesterMode, useTesterOpen, useTesterUnlocks } from '../tester.ts'; // TESTER
 
 interface Props {
   onOpenLecture: (lessonId: string) => void;
@@ -155,6 +155,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
   const mastery = !hasContent ? 0 : allDone && pendingMistakes > 0 ? 99 : Math.round((done / steps) * 100);
   const testerOpen = useTesterOpen(); // TESTER
   const testerUnlock = useTesterUnlocks((s) => s.unlock); // TESTER
+  const testerMode = useTesterMode(); // TESTER
 
   return (
     <>
@@ -222,7 +223,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
                   <div className="font-extrabold leading-snug">{l.title}</div>
                   <div className="text-sm text-muted">{status}</div>
                 </button>
-                {!unlocked && TESTER_UNLOCK && <TesterUnlockButton what={`lesson ${li + 1}`} onClick={() => testerUnlock(lessonKey(l.id))} />}
+                {!unlocked && testerMode && <TesterUnlockButton what={`lesson ${li + 1}`} onClick={() => testerUnlock(lessonKey(l.id))} />}
                 {unlocked && (
                   <div className="flex shrink-0 gap-1.5">
                     <StepChip label="Lecture" active={!read} done={read} color={color} onClick={() => onOpenLecture(l.id)}>
@@ -261,7 +262,7 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
                           : 'Pass every lesson to unlock'}
                   </div>
                 </button>
-                {!unlocked && TESTER_UNLOCK && <TesterUnlockButton what="the module test" onClick={() => testerUnlock(testKey(m.id))} />}
+                {!unlocked && testerMode && <TesterUnlockButton what="the module test" onClick={() => testerUnlock(testKey(m.id))} />}
               </PathRow>
             );
           })()}
@@ -309,7 +310,7 @@ function NodeButton(p: { color: string; unlocked: boolean; pulse: boolean; done:
   );
 }
 
-/** TESTER: temporary, opens a locked lesson or module test without passing what comes before it. */
+/** TESTER: in testing mode only (see tester.ts), opens a locked lesson or module test without passing what comes before it. */
 function TesterUnlockButton({ what, onClick }: { what: string; onClick: () => void }) {
   return (
     <button
