@@ -1,6 +1,6 @@
 import type { ModuleId } from '../types.ts';
 import { MODULE_BY_ID } from '../data/modules.ts';
-import { LESSON_BY_ID } from '../data/questions.ts';
+import { LESSON_BY_ID } from '../data/course.ts';
 
 /**
  * Where the learner is, kept in the address so that a reload, a bookmark or the browser's Back button finds the
@@ -30,7 +30,7 @@ export function parseRoute(hash: string): Route | null {
       if (!isLesson(id)) return null;
       const section = n === undefined ? 1 : Number(n);
       if (!Number.isInteger(section) || section < 1) return null;
-      return { name, lessonId: id, section: Math.min(section, LESSON_BY_ID[id].lecture.length) - 1 };
+      return { name, lessonId: id, section: Math.min(section, LESSON_BY_ID[id].sections) - 1 };
     }
     case 'practice':
     case 'extra':

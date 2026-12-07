@@ -197,3 +197,33 @@ button:disabled {
     linear-gradient(to bottom, color-mix(in srgb, var(--c-line) 55%, transparent) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+/* Loading a module's content (components/Loading.tsx): nothing shows for the first 0.2 s, so a fast load does not flash. */
+@keyframes loading-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes loading-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+.loading-screen {
+  animation: loading-in 0.2s 0.2s both;
+}
+.loading-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 3px;
+  overflow: hidden;
+  animation: loading-in 0.2s 0.2s both;
+}
+.loading-bar::after {
+  content: '';
+  display: block;
+  width: 30%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c-accent);
+  animation: loading-slide 1s ease-in-out infinite;
+}

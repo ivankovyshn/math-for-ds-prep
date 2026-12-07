@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Check, Crown, Dumbbell, Lock, LockOpen, Moon, RotateCcw, Settings as SettingsIcon, Shuffle, Sun, Target } from 'lucide-react';
-import type { Lesson, ModuleId } from '../types.ts';
+import type { ModuleId } from '../types.ts';
 import { TEST_QUESTIONS, MODULES, MODULE_BY_ID, PRACTICE_MAX_MISTAKES, testKey, lessonKey, type ModuleMeta } from '../data/modules.ts';
-import { LESSONS, LESSON_BY_ID, QUESTION_BY_ID, lessonsOf } from '../data/questions.ts';
+import { LESSONS, LESSON_BY_ID, LESSON_OF_QUESTION, lessonsOf, type LessonInfo } from '../data/course.ts';
 import { useProgress, type ProgressData } from '../store/useProgress.ts';
 import { lessonAccess, testAccess } from '../lib/access.ts';
 import { nextStep, type NextStep } from '../lib/nextStep.ts';
@@ -34,7 +34,7 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
   const mistakes = useProgress((s) => s.mistakes);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const mistakeIds = Object.keys(mistakes).filter((id) => QUESTION_BY_ID[id]);
+  const mistakeIds = Object.keys(mistakes).filter((id) => Object.hasOwn(LESSON_OF_QUESTION, id));
   const passedLessons = LESSONS.filter((l) => completed[lessonKey(l.id)]).length;
   const testerOpen = useTesterOpen(); // TESTER
   const place = readPlace();
@@ -106,7 +106,7 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
               completed={completed}
               lecturesRead={lecturesRead}
               extraUnlocked={extraUnlocked}
-              pendingMistakes={mistakeIds.filter((id) => QUESTION_BY_ID[id].moduleId === m.id).length}
+              pendingMistakes={mistakeIds.filter((id) => LESSON_OF_QUESTION[id].moduleId === m.id).length}
               onOpenLecture={onOpenLecture}
               onStartPractice={onStartPractice}
               onStartExtra={onStartExtra}
@@ -132,7 +132,7 @@ export function Dashboard({ onOpenLecture, onStartPractice, onStartExtra, onStar
 interface PathProps {
   module: ModuleMeta;
   number: number;
-  lessons: Lesson[];
+  lessons: LessonInfo[];
   completed: ProgressData['completedNodes'];
   lecturesRead: ProgressData['lecturesRead'];
   extraUnlocked: ProgressData['extraUnlocked'];
@@ -362,7 +362,7 @@ function NextStepCard({ step, newcomer, onOpen }: { step: NextStep; newcomer: bo
     const lesson = LESSON_BY_ID[step.lessonId];
     const at = `${where} · Lesson ${lessonsOf(moduleId).indexOf(lesson) + 1}`;
     title = lesson.title;
-    if (step.kind === 'lecture' && step.resume) [eyebrow, detail, action] = ['Continue', `${at} · lecture, section ${step.section + 1} of ${lesson.lecture.length}`, 'Continue'];
+    if (step.kind === 'lecture' && step.resume) [eyebrow, detail, action] = ['Continue', `${at} · lecture, section ${step.section + 1} of ${lesson.sections}`, 'Continue'];
     else if (step.kind === 'lecture') [eyebrow, detail, action] = [newcomer ? 'Start here' : 'Next lesson', `${at} · ${lesson.minutes}-minute lecture, then ${lesson.questions.length} questions`, 'Start'];
     else if (step.kind === 'extra') [eyebrow, detail, action] = ['Continue', `${at} · extra practice: ${lesson.extra.length} questions to pass this lesson`, 'Continue'];
     else [eyebrow, detail, action] = ['Continue', `${at} · practice: ${lesson.questions.length} questions, at most ${PRACTICE_MAX_MISTAKES} mistake${PRACTICE_MAX_MISTAKES === 1 ? '' : 's'}`, 'Practise'];

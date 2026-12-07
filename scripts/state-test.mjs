@@ -1,5 +1,6 @@
-// The address of a place in the course (src/lib/route.ts), the next step on the dashboard (src/lib/nextStep.ts)
-// the check of imported progress files (src/lib/progressCheck.ts) and testing mode (src/tester.ts).
+// The address of a place in the course (src/lib/route.ts), the next step on the dashboard (src/lib/nextStep.ts),
+// the course map and loading module by module (src/data/course.ts, content.ts), testing mode (src/tester.ts)
+// and the check of imported progress files (src/lib/progressCheck.ts).
 // Run with:  npm run test:state   (also part of npm run verify)
 import assert from 'node:assert/strict';
 
@@ -95,6 +96,73 @@ test('a lesson opened for testing on this device is continued too', () => {
 test('with every lesson and module test passed there is no next step', () => {
   const all = [...LESSONS.map((l) => l.id), ...MODULES.filter((m) => lessonsOf(m.id).length).map((m) => `boss:${m.id}`)];
   assert.equal(nextStep(progress(all, LESSONS.map((l) => l.id)), place(la[0]), locked), null);
+});
+
+// ── The course map and loading module by module ────────────────────────────────────────────────────────────────
+
+const { readdirSync, readFileSync } = await import('node:fs');
+const course = await import('../src/data/course.ts');
+const content = await import('../src/data/content.ts');
+const session = await import('../src/lib/session.ts');
+const { ALL_QUESTIONS } = await import('../src/data/questions.ts');
+
+test('the course map lists every lesson and question of the course (npm run catalog)', () => {
+  assert.deepEqual(
+    course.LESSONS,
+    LESSONS.map((l) => ({ id: l.id, moduleId: l.moduleId, title: l.title, blurb: l.blurb, minutes: l.minutes, sections: l.lecture.length, questions: l.questions.map((q) => q.id), extra: l.extra.map((q) => q.id) })),
+  );
+  assert.equal(Object.keys(course.LESSON_OF_QUESTION).length, ALL_QUESTIONS.length);
+  for (const q of ALL_QUESTIONS) assert.equal(course.LESSON_OF_QUESTION[q.id].id, q.lessonId, q.id);
+});
+
+test('only the author\'s page takes the whole course at once: the app imports the map, and content on demand', () => {
+  const files = readdirSync(new URL('../src', import.meta.url), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !f.startsWith('data/lessons/'));
+  assert.ok(files.includes('App.tsx') && files.includes('data/content.ts'));
+  for (const f of files) {
+    const text = readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+    const whole = /from\s+'[^']*(?:data\/questions\.ts|\/questions\.ts|lessons\/[^']+)'/.test(text);
+    assert.equal(whole, f === 'views/QuestionBrowser.tsx' || f === 'data/questions.ts', `${f} imports the whole course`);
+    assert.ok(!/from\s+'[^']*QuestionBrowser\.tsx'/.test(text), `${f} imports the author's page with the app`);
+  }
+});
+
+test('nothing is loaded at the start; a lesson\'s practice loads its module and no other', async () => {
+  assert.equal(content.loadedLesson('sm-01'), undefined);
+  assert.throws(() => content.lessonContent('sm-01'), /not loaded/);
+  const qs = await session.buildLessonSession('sm-01');
+  assert.deepEqual(qs.map((q) => q.id).sort(), course.LESSON_BY_ID['sm-01'].questions);
+  assert.deepEqual(qs.map((q) => q.difficulty), [...qs.map((q) => q.difficulty)].sort(), 'easiest first');
+  assert.equal(content.lessonContent('sm-02').id, 'sm-02', 'the rest of the module came along');
+  assert.equal(content.loadedLesson(la[0]), undefined);
+  const extra = await session.buildExtraSession('sm-01');
+  assert.deepEqual(extra.map((q) => q.id).sort(), course.LESSON_BY_ID['sm-01'].extra);
+  assert.ok(extra.every((q) => q.extra));
+});
+
+test('Mistakes load only the modules of the questions in the queue', async () => {
+  const [pr, st] = [lessonsOf('probability')[0], lessonsOf('statistics')[0]];
+  const entry = (day) => ({ misses: 1, correctStreak: 0, lastMissedAt: `2026-12-0${day}T10:00:00.000Z` });
+  const mistakes = { [st.questions[0].id]: entry(3), [pr.questions[0].id]: entry(1), 'gone-01-1': entry(2), [pr.extra[0].id]: entry(4) };
+  const one = await session.buildMistakes(mistakes, 'probability');
+  assert.deepEqual(one.map((q) => q.id), [pr.questions[0].id, pr.extra[0].id], 'oldest first, this module only');
+  assert.equal(content.loadedLesson(st.id), undefined);
+  const all = await session.buildMistakes(mistakes);
+  assert.deepEqual(all.map((q) => q.id), [pr.questions[0].id, st.questions[0].id, pr.extra[0].id], 'a question the course no longer has is left out');
+  assert.equal(content.lessonContent(st.id).id, st.id);
+  assert.deepEqual(await session.buildMistakes({}), []);
+});
+
+test('a module test and Review take their questions from the modules they need', async () => {
+  const testQs = await session.buildModuleTest('optimization');
+  assert.equal(testQs.length, 8);
+  assert.ok(testQs.every((q) => q.moduleId === 'optimization' && q.difficulty >= 2 && !q.extra));
+  assert.equal(content.loadedLesson(lessonsOf('calculus')[0].id), undefined);
+  const ca = lessonsOf('calculus')[0].id;
+  const review = await session.buildMixedReview([ca, 'no-such-lesson', 'sm-03']);
+  assert.equal(review.length, 15);
+  assert.deepEqual([...new Set(review.map((q) => q.lessonId))].sort(), [ca, 'sm-03'].sort());
+  assert.deepEqual(await session.buildMixedReview([]), []);
+  assert.equal(content.loadedLesson(lessonsOf('programming')[0].id), undefined, 'a module nobody asked for stays out');
 });
 
 // ── Testing mode ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -236,5 +304,5 @@ for (const [name, fn] of tests) {
     console.log(`  ✗ ${name}\n    ${e.message.split('\n').join('\n    ')}`);
   }
 }
-console.log(failed ? `\n${failed} of ${tests.length} address, next-step, testing-mode and import tests failed.` : `\nAll ${tests.length} address, next-step, testing-mode and import tests passed.`);
+console.log(failed ? `\n${failed} of ${tests.length} address, next-step, loading, testing-mode and import tests failed.` : `\nAll ${tests.length} address, next-step, loading, testing-mode and import tests passed.`);
 process.exit(failed ? 1 : 0);

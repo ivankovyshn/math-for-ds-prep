@@ -1,6 +1,6 @@
 import type { ModuleId } from '../types.ts';
 import { MODULE_BY_ID, lessonKey, testKey } from '../data/modules.ts';
-import { LESSON_BY_ID, lessonsOf } from '../data/questions.ts';
+import { LESSON_BY_ID, lessonsOf } from '../data/course.ts';
 import type { ProgressData } from '../store/useProgress.ts';
 
 /**

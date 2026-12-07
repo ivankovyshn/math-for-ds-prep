@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUp, BookOpen, CheckCircle2, 
 import type { DeeperLink, LectureBlock, Lesson } from '../types.ts';
 import { MODULE_BY_ID } from '../data/modules.ts';
 import { PREREQS } from '../data/prereqs.ts';
-import { LESSON_BY_ID } from '../data/questions.ts';
+import { LESSON_BY_ID } from '../data/course.ts';
 import { useProgress } from '../store/useProgress.ts';
 import { Diagram } from '../components/Diagram.tsx';
 import { Sandbox } from '../sandboxes/index.tsx';

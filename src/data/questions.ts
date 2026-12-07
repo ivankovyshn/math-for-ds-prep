@@ -9,8 +9,12 @@ import { optimization } from './lessons/optimization/index.ts';
 import { programming } from './lessons/programming/index.ts';
 
 /**
- * Every lesson with content, in path order. A lesson file holds the lecture
- * and its practice questions together. See README.md for the format.
+ * The whole course in one piece: every lesson with its lecture and questions, in path order. For the checks in
+ * scripts/ and the author's page (#all) only. The app itself starts from the course map (course.ts) and loads
+ * lectures and questions module by module (content.ts); importing this file there would put the whole course
+ * back into the first download (scripts/state-test.mjs checks that nothing does).
+ *
+ * A lesson file holds the lecture and its practice questions together. See README.md for the format.
  */
 export const LESSONS: Lesson[] = [...school, ...intro, ...linalg, ...calculus, ...probability, ...statistics, ...optimization, ...programming];
 

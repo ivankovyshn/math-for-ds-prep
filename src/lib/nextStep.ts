@@ -1,6 +1,6 @@
 import type { ModuleId } from '../types.ts';
 import { MODULES } from '../data/modules.ts';
-import { LESSON_BY_ID, lessonsOf } from '../data/questions.ts';
+import { LESSON_BY_ID, lessonsOf } from '../data/course.ts';
 import type { ProgressData } from '../store/useProgress.ts';
 import { lessonAccess, testAccess, type TesterOpen } from './access.ts';
 import type { Place } from './place.ts';
@@ -24,7 +24,7 @@ export function nextStep(p: Progress, place: Place | null, testerOpen: TesterOpe
     const a = lessonAccess(lessonId, p, testerOpen);
     if (!a.read) {
       const resume = place?.lessonId === lessonId;
-      return { kind: 'lecture', lessonId, section: resume ? Math.min(place.section, LESSON_BY_ID[lessonId].lecture.length - 1) : 0, resume };
+      return { kind: 'lecture', lessonId, section: resume ? Math.min(place.section, LESSON_BY_ID[lessonId].sections - 1) : 0, resume };
     }
     return { kind: a.extra ? 'extra' : 'practice', lessonId };
   };

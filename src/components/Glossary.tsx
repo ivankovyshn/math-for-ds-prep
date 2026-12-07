@@ -5,7 +5,7 @@ import { BookOpen, X } from 'lucide-react';
 import type { ModuleId } from '../types.ts';
 import type { GlossaryEntry } from '../data/glossary.ts';
 import { findTerms } from '../lib/glossary.ts';
-import { LESSON_BY_ID } from '../data/questions.ts';
+import { LESSON_BY_ID } from '../data/course.ts';
 import { MODULE_BY_ID } from '../data/modules.ts';
 import { Inline } from './RichText.tsx';
 

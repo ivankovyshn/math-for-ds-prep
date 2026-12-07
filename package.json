@@ -4,10 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/catalog.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify.mjs && node scripts/sync-test.mjs && node scripts/state-test.mjs",
+    "catalog": "node scripts/catalog.mjs",
+    "verify": "node scripts/catalog.mjs --check && node scripts/verify.mjs && node scripts/sync-test.mjs && node scripts/state-test.mjs",
     "test:sync": "node scripts/sync-test.mjs",
     "test:state": "node scripts/state-test.mjs"
   },

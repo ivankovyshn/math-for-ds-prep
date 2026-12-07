@@ -116,7 +116,14 @@ Runs entirely in the browser. No account, no server, no API keys.
   refused with the reason, and the progress stays as it was. Before replacing, the learner sees what the file
   holds (lessons, lectures, mistakes, days) and, when signed in, which profile changes with it. The profile copy
   of the progress is read with the same checks; a damaged entry in it is left out rather than the whole copy.
-- Add `#all` to the address to proofread every lecture and question on one page.
+- **Loaded module by module** — the first visit downloads the app and the course map (`src/data/course.ts`:
+  every lesson's title, reading time, number of sections and question ids, generated into `src/data/catalog.ts`),
+  not the lectures and questions. Those sit in one file per module and are fetched when the learner opens
+  something from it (`src/data/content.ts`); Mistakes and Review fetch the modules their questions come from. The
+  module of the learner's next step is fetched in the background right after the home screen appears, so it
+  opens at once. While a module is on its way the page stays and a thin bar runs along the top; if it does not
+  arrive (no connection, or the course was updated while the page was open), a screen offers to try again.
+- Add `#all` to the address to proofread every lecture and question on one page (it loads the whole course).
 - **Support** — a link to the author's Monobank jar in Settings, at the foot of the home screen and after a passed
   module test; never inside a lesson, no pop-ups. The address is `SUPPORT_URL` in `src/components/Support.tsx`
   and is repeated in `.github/FUNDING.yml` (GitHub's Sponsor button): change both together.
@@ -155,7 +162,8 @@ Authentication → Settings → Authorized domains.
   clients (`scripts/sync-test.mjs`): parallel lessons, a fetch with nothing to save, a change during a save, account switch, a guest's
   progress, a mistake fixed offline, deletion from a second device, a reset, and the older bookkeeping.
   `npm run test:state` (also part of `npm run verify`, `scripts/state-test.mjs`) covers the addresses, the next
-  step on the home screen, testing mode and the check of imported files.
+  step on the home screen, the course map and loading module by module, testing mode and the check of imported
+  files.
 
 ## Run it locally
 
@@ -170,6 +178,7 @@ Other commands:
 
 ```bash
 npm run verify   # re-computes all answer keys and checks the question bank
+npm run catalog  # rewrite the course map after adding or changing a lesson (npm run dev does it on start)
 npm run build    # type-check and build into dist/
 npm run preview  # serve the built version
 ```
@@ -178,7 +187,10 @@ npm run preview  # serve the built version
 
 A lesson is one file in `src/data/lessons/<module>/` that holds the lecture and its questions together.
 Add it to the module's `index.ts`; the module's `planned` list in `src/data/modules.ts` is only used while a
-module has no lessons yet.
+module has no lessons yet. Then run `npm run catalog` (or restart `npm run dev`): it rewrites the course map
+`src/data/catalog.ts`, which the home screen is drawn from. Commit that file with the lesson; `npm run verify`
+fails while it is out of date. A new module also needs a line in `src/data/content.ts` and in
+`src/data/questions.ts`.
 
 ```ts
 import { defineLesson, r } from '../define.ts';

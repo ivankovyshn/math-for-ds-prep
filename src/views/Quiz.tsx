@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, CheckCircle2, ChevronDown, Clock, Dumbbell, Flame, Heart, HeartCrack, Lightbulb, Target, Trophy, X, XCircle } from 'lucide-react';
 import type { LectureSection, Question } from '../types.ts';
-import { LESSON_BY_ID } from '../data/questions.ts';
+import { LESSON_BY_ID } from '../data/course.ts';
+import { loadedLesson } from '../data/content.ts';
 import { HEARTS_PER_SESSION } from '../data/modules.ts';
 import { formatClock, shuffle } from '../lib/session.ts';
 import { useProgress } from '../store/useProgress.ts';
@@ -428,9 +429,9 @@ export function Quiz({ title, questions, mode, nodeKey, secondsPerQuestion, onEx
   );
 }
 
-/** The lecture section whose `covers` lists this question (by its id suffix). */
+/** The lecture section whose `covers` lists this question (by its id suffix). The question came from its module, so that is loaded. */
 function teachingSection(q: Question): LectureSection | undefined {
-  const lesson = LESSON_BY_ID[q.lessonId];
+  const lesson = loadedLesson(q.lessonId);
   const suffix = q.id.slice(q.lessonId.length + 1);
   return lesson?.lecture.find((s) => s.covers?.includes(suffix));
 }
