@@ -150,9 +150,8 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
   const steps = lessons.length + 1; // every lesson + the module test
   const done = lessons.filter((l) => completed[lessonKey(l.id)]).length + (completed[testKey(m.id)] ? 1 : 0);
   const allDone = hasContent && done === steps;
-  // 100 % is reserved for a finished path with no open mistakes; a finished path with some shows 99 %, so that
-  // passing the test never lowers the number (12 of 13 steps is already 92 %).
-  const mastery = !hasContent ? 0 : allDone && pendingMistakes > 0 ? 99 : Math.round((done / steps) * 100);
+  // Two plain numbers rather than one percentage: steps done on the path, and the module's missed questions
+  // still to re-solve. Passing a step only ever raises the first; a mistake shows in the second.
   const testerOpen = useTesterOpen(); // TESTER
   const testerUnlock = useTesterUnlocks((s) => s.unlock); // TESTER
   const testerMode = useTesterMode(); // TESTER
@@ -167,9 +166,18 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
           <p className="text-sm leading-snug text-muted">{m.blurb}</p>
         </div>
         {hasContent ? (
-          <div className="text-right">
-            <div className="text-xl font-extrabold tabular-nums" style={{ color: mastery === 100 ? 'var(--c-primary)' : undefined }}>{mastery}%</div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-muted">mastered</div>
+          <div className="shrink-0 text-right">
+            <div className="text-xl font-extrabold tabular-nums" style={{ color: allDone ? 'var(--c-primary)' : undefined }}>
+              <span aria-hidden="true">
+                {done}/{steps}
+              </span>
+              <span className="sr-only">
+                {done} of {steps} steps done
+              </span>
+            </div>
+            <div aria-hidden="true" className="text-[10px] font-bold uppercase tracking-wider text-muted">
+              steps done
+            </div>
           </div>
         ) : (
           <span className="rounded-lg bg-surface2 px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-muted">Coming soon</span>
@@ -184,9 +192,13 @@ function ModulePath({ module: m, number, lessons, completed, lecturesRead, extra
         </ul>
       )}
 
-      {allDone && pendingMistakes > 0 && (
-        <button type="button" onClick={() => onStartMistakes(m.id)} className="mx-4 mb-3 block w-[calc(100%-2rem)] rounded-xl bg-danger-soft px-3 py-2 text-left text-sm font-bold text-danger">
-          Re-solve {pendingMistakes} missed question{pendingMistakes === 1 ? '' : 's'} to reach 100 %
+      {hasContent && pendingMistakes > 0 && (
+        <button type="button" onClick={() => onStartMistakes(m.id)} className="mx-4 mb-3 flex w-[calc(100%-2rem)] items-center gap-2 rounded-xl bg-danger-soft px-3 py-2 text-left text-sm font-bold text-danger">
+          <RotateCcw size={16} strokeWidth={3} className="shrink-0" />
+          <span className="flex-1">
+            {pendingMistakes} missed question{pendingMistakes === 1 ? '' : 's'} to re-solve
+          </span>
+          <span className="text-xs font-extrabold uppercase tracking-wider">Re-solve</span>
         </button>
       )}
 

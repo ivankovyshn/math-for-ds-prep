@@ -1,33 +1,33 @@
 /**
  * Runs Python in the browser with Pyodide, in a worker so that a long or endless loop cannot freeze the page
- * (the main thread terminates the worker after a timeout). Pyodide (~10 MB) is fetched from the CDN on the
- * first run only; NumPy is fetched the first time a program imports it.
+ * (the page terminates the worker after a timeout). Pyodide (~10 MB) is fetched from the CDN on the first run
+ * only; NumPy is fetched the first time a program imports it.
+ *
+ * Plain JavaScript, imported as text: python.ts starts it from a data: address, which gives the worker an
+ * origin of its own, apart from the site's. The learner's code, and code pasted from anywhere, then cannot
+ * reach the learner's sign-in or progress. Messages: in { id, code }; out { type: 'hello', origin } once at the
+ * start, then { id, type: 'status', status } and { id, type: 'done', out, error?, loadFailed? } for each run.
  */
 const INDEX_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
 /** Printed output beyond this many characters is dropped (a runaway loop should not fill the page). */
 const OUTPUT_LIMIT = 20_000;
 
-interface PyProxy {
-  destroy(): void;
-}
-interface Pyodide {
-  globals: { get(name: string): () => PyProxy };
-  loadedPackages: Record<string, string>;
-  loadPackagesFromImports(code: string, options?: { messageCallback?: (m: string) => void; errorCallback?: (m: string) => void }): Promise<unknown>;
-  runPythonAsync(code: string, options: { globals: PyProxy }): Promise<unknown>;
-  setStdout(options: { write: (buffer: Uint8Array) => number }): void;
-  setStderr(options: { write: (buffer: Uint8Array) => number }): void;
+// A second guard, for a browser that gives the worker the site's origin after all: a program has no use for
+// storage, for more workers or for channels to the site's pages, so they are taken away before any code runs.
+for (const name of ['indexedDB', 'caches', 'cookieStore', 'Worker', 'SharedWorker', 'BroadcastChannel']) {
+  for (let o = self; o; o = Object.getPrototypeOf(o)) {
+    try {
+      delete o[name];
+    } catch {
+      // not deletable here; the origin of its own still guards it
+    }
+  }
 }
 
-export type WorkerStatus = 'loading-python' | 'loading-numpy' | 'running';
-export type WorkerMessage =
-  | { id: number; type: 'status'; status: WorkerStatus }
-  | { id: number; type: 'done'; out: string; error?: string; loadFailed?: boolean };
-
-let pyodide: Promise<Pyodide> | null = null;
+let pyodide = null;
 let out = '';
 const decoder = new TextDecoder();
-const write = (buffer: Uint8Array) => {
+const write = (buffer) => {
   if (out.length < OUTPUT_LIMIT) {
     out += decoder.decode(buffer, { stream: true });
     if (out.length >= OUTPUT_LIMIT) out = `${out.slice(0, OUTPUT_LIMIT)}\n… (output cut off)`;
@@ -35,10 +35,8 @@ const write = (buffer: Uint8Array) => {
   return buffer.length;
 };
 
-async function load(): Promise<Pyodide> {
-  const { loadPyodide } = (await import(/* @vite-ignore */ `${INDEX_URL}pyodide.mjs`)) as {
-    loadPyodide: (options: { indexURL: string }) => Promise<Pyodide>;
-  };
+async function load() {
+  const { loadPyodide } = await import(`${INDEX_URL}pyodide.mjs`);
   const py = await loadPyodide({ indexURL: INDEX_URL });
   py.setStdout({ write });
   py.setStderr({ write });
@@ -46,23 +44,17 @@ async function load(): Promise<Pyodide> {
 }
 
 /** Keeps only the frames of the learner's own code: Pyodide's internal frames mean nothing to them. */
-function tidyTraceback(message: string): string {
+function tidyTraceback(message) {
   const lines = message.trimEnd().split('\n');
   const first = lines.findIndex((l) => l.includes('File "<exec>"'));
   return first < 0 ? lines[lines.length - 1] : ['Traceback (most recent call last):', ...lines.slice(first)].join('\n').replaceAll('"<exec>"', '"your code"');
 }
 
-/** The worker's global scope (the project's TypeScript setup has the DOM types, not the worker ones). */
-const scope = self as unknown as {
-  onmessage: (e: MessageEvent<{ id: number; code: string }>) => void;
-  postMessage: (m: WorkerMessage) => void;
-};
-
-scope.onmessage = async (e) => {
+self.onmessage = async (e) => {
   const { id, code } = e.data;
-  const post = (m: WorkerMessage) => scope.postMessage(m);
+  const post = (m) => self.postMessage(m);
   out = '';
-  let py: Pyodide;
+  let py;
   try {
     if (!pyodide) {
       post({ id, type: 'status', status: 'loading-python' });
@@ -89,3 +81,5 @@ scope.onmessage = async (e) => {
     globals.destroy();
   }
 };
+
+self.postMessage({ type: 'hello', origin: self.origin });

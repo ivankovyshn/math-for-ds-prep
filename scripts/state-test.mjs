@@ -1,6 +1,7 @@
 // The address of a place in the course (src/lib/route.ts), the next step on the dashboard (src/lib/nextStep.ts),
 // the course map and loading module by module (src/data/course.ts, content.ts), testing mode (src/tester.ts)
-// and the check of imported progress files (src/lib/progressCheck.ts).
+// the check of imported progress files (src/lib/progressCheck.ts), typed answers (src/lib/answer.ts) and the
+// Python worker's text (src/lib/python.worker.js).
 // Run with:  npm run test:state   (also part of npm run verify)
 import assert from 'node:assert/strict';
 
@@ -294,6 +295,43 @@ test('the profile copy keeps its sound entries and leaves out the damaged ones',
   assert.deepEqual(checkProgress('"text"').data, {});
 });
 
+// ── Typed answers ──────────────────────────────────────────────────────────────────────────────────────────────
+
+const { parseWholeNumber, cleanTyped, unreadable } = await import('../src/lib/answer.ts');
+
+test('a typed answer keeps what was typed: "1/2", "1e2" and "2.5" are explained, never read as 12, 12 or 25', () => {
+  for (const typed of ['1/2', '1e2', '2.5', '2,5']) {
+    assert.equal(cleanTyped(typed), typed, typed);
+    assert.equal(parseWholeNumber(cleanTyped(typed)), null, typed);
+  }
+  assert.match(unreadable('1/2'), /no decimals or fractions/);
+  assert.match(unreadable('2.5'), /no decimals or fractions/);
+  assert.match(unreadable('1e2'), /whole number, such as 12/);
+});
+
+test('a typed answer reads signs and pasted digit groups', () => {
+  assert.equal(parseWholeNumber('−3'), -3);
+  assert.equal(parseWholeNumber('-3'), -3);
+  assert.equal(parseWholeNumber('+12'), 12);
+  assert.ok(Object.is(parseWholeNumber('-0'), 0));
+  assert.equal(parseWholeNumber(cleanTyped(' 1 000 000 ')), 1_000_000); // pasted with spaces
+  assert.equal(parseWholeNumber(cleanTyped('1\u00a0000')), 1000); // pasted with a non-breaking space
+  assert.equal(cleanTyped('12abc'), '12'); // letters typed by mistake (H, C, N are shortcuts)
+  assert.equal(parseWholeNumber('1234567890123'), null); // longer than any answer
+});
+
+// ── The Python worker ──────────────────────────────────────────────────────────────────────────────────────────
+
+test('the Python worker is self-contained, so it can start from a data: address with an origin of its own', () => {
+  const source = readFileSync(new URL('../src/lib/python.worker.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /^\s*import\s/m, 'a static import cannot be resolved from a data: address');
+  assert.doesNotMatch(source, /import\(\s*['"`]\./, 'a relative import cannot be resolved from a data: address');
+  assert.match(source, /postMessage\(\{ type: 'hello', origin: self\.origin \}\)/, 'the page waits for the hello');
+  for (const name of ['indexedDB', 'caches', 'Worker', 'BroadcastChannel']) assert.ok(source.includes(`'${name}'`), `${name} is taken away`);
+  const page = readFileSync(new URL('../src/lib/python.ts', import.meta.url), 'utf8');
+  assert.match(page, /data:text\/javascript/, 'the page starts the worker from a data: address');
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {
@@ -304,5 +342,5 @@ for (const [name, fn] of tests) {
     console.log(`  ✗ ${name}\n    ${e.message.split('\n').join('\n    ')}`);
   }
 }
-console.log(failed ? `\n${failed} of ${tests.length} address, next-step, loading, testing-mode and import tests failed.` : `\nAll ${tests.length} address, next-step, loading, testing-mode and import tests passed.`);
+console.log(failed ? `\n${failed} of ${tests.length} address, next-step, loading, testing-mode, import, typed-answer and Python tests failed.` : `\nAll ${tests.length} address, next-step, loading, testing-mode, import, typed-answer and Python tests passed.`);
 process.exit(failed ? 1 : 0);

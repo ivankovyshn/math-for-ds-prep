@@ -1,0 +1,35 @@
+name: Checks
+
+# The checks a change has to pass before it is merged: the course map, every answer key with real NumPy, the sync
+# and state tests, the type check and the build. Runs on every pull request, and by hand from the Actions tab.
+# It only reads the code; publishing the site stays with the deploy workflow on main.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Real NumPy, so that NumPy questions and lecture code are run, not only checked by the re-implementation.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install "numpy>=2,<3"
+      - run: npm ci
+      - run: npm run verify
+        env:
+          REQUIRE_NUMPY: 1
+      - run: npm run build

@@ -6,6 +6,4 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
-  // The Python runner is a module worker: it imports Pyodide from the CDN on first use.
-  worker: { format: 'es' },
 });

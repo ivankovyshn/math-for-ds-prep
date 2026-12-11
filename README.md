@@ -73,8 +73,8 @@ Runs entirely in the browser. No account, no server, no API keys.
   along. To remove the feature, set `TESTER_UNLOCK = false` in `src/tester.ts`, or delete that file and the lines
   marked `TESTER`.
 - **Mistakes** — every missed question is queued. It leaves the queue after two correct answers in a row.
-  A module shows 100 % only when its path is finished *and* its queue is empty (99 % until then); its card
-  then offers that module's own missed questions.
+  A module card shows two numbers: steps done on its path (lessons and the module test, e.g. 12/13) and, while
+  there are any, its missed questions to re-solve, with a button for that module's own queue.
 - **Review** — 15 mixed questions from the lessons passed so far, spread evenly over them; a lesson joins the
   pool as soon as it is passed. No hearts, instant feedback; missed questions go to Mistakes.
 - **Daily streak** — a day counts when any practice session is finished on it (lesson, module test, Mistakes,
@@ -89,9 +89,13 @@ Runs entirely in the browser. No account, no server, no API keys.
 - **Run Python in the lecture** — every Python example in the Programming lectures has Run and Edit buttons:
   change a number, run it again (`Ctrl`/`⌘` + `Enter`), Reset restores the original. Python runs in the browser
   with [Pyodide](https://pyodide.org), loaded from the jsDelivr CDN on the first run only (about 10 MB; NumPy is
-  fetched the first time a program imports it), in a worker that stops a program after 10 seconds. Questions have
-  no Run button: running the code would give the answer away. `npm run verify` checks that every lecture Python
-  block runs on its own and prints its stated output (`src/lib/python.ts`, `src/components/RunnableCode.tsx`).
+  fetched the first time a program imports it), in a worker that stops a program after 10 seconds. The worker
+  starts from a `data:` address, so the browser gives it an origin of its own: a program, even one pasted from
+  elsewhere, cannot read the site's storage (the sign-in, the progress), and the page checks every message it
+  sends back. A browser that cannot start such a worker runs it with the site's origin, as before, and the worker
+  takes the storage APIs away from itself first. Questions have no Run button: running the code would give the
+  answer away. `npm run verify` checks that every lecture Python block runs on its own and prints its stated
+  output (`src/lib/python.ts`, `src/lib/python.worker.js`, `src/components/RunnableCode.tsx`).
 - Numeric questions are parametric: every attempt brings new numbers (same idea, same traps).
 - Every answer key is re-computed by `npm run verify` — for parametric questions, on 300 generated variants each.
 - Dark mode by default, light mode toggle. Keyboard: `1`–`5` select, `Enter` check / continue (on a focused
@@ -162,8 +166,11 @@ Authentication → Settings → Authorized domains.
   clients (`scripts/sync-test.mjs`): parallel lessons, a fetch with nothing to save, a change during a save, account switch, a guest's
   progress, a mistake fixed offline, deletion from a second device, a reset, and the older bookkeeping.
   `npm run test:state` (also part of `npm run verify`, `scripts/state-test.mjs`) covers the addresses, the next
-  step on the home screen, the course map and loading module by module, testing mode and the check of imported
-  files.
+  step on the home screen, the course map and loading module by module, testing mode, the check of imported
+  files, typed answers ("1/2", "1e2", "2.5", "−3", pasted digit groups) and the Python worker's text.
+- **Checks before merging** — `.github/workflows/checks.yml` runs `npm run verify` with real NumPy and the build
+  on every pull request (and by hand from the Actions tab). It only reads the code; the deploy workflow on `main`
+  publishes the site.
 
 ## Run it locally
 
